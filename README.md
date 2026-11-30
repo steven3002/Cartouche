@@ -39,6 +39,28 @@ People lose money by paying the wrong address.
 | Proof checks | In the browser: gists through the GitHub API, and TXT records through DNS-over-HTTPS. |
 | Backend | None. The chain is the source of truth. |
 
+## How it's made
+
+The two apps come from QoreChain's official scaffolder, `create-qorechain-dapp` 0.14.0, each in its own folder with the template's structure kept. They were created from `apps/` with:
+
+```sh
+npx create-qorechain-dapp@0.14.0 contracts --template hardhat --network testnet --package-manager pnpm --yes --no-install
+npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --package-manager pnpm --yes --no-install
+```
+
+| Folder | Template | What we added |
+|---|---|---|
+| `apps/contracts` | `hardhat` (Hardhat 3, viem, Ignition, the `window` helper) | the two contracts, their tests, the deploy module and two scripts |
+| `apps/web` | `viem-wagmi` (Vite, React, wagmi, RainbowKit, QoreX) | the pages, the proof checks and the look-alike guard |
+
+`--no-install` lets the repository root install both apps once, as a pnpm workspace with one lockfile:
+
+```sh
+pnpm install      # Node.js 22 and pnpm 11
+pnpm test         # every app's tests
+pnpm build        # every app's build
+```
+
 ## Built with
 
 - QoreChain testnet, the QoreX wallet, and the `pqcVerify` and `pqcKeyStatus` precompiles

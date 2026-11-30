@@ -31,12 +31,12 @@ const header = [
 
 const body = [
   header,
-  entry("cartoucheRegistry", "claims/CartoucheRegistry.sol", "CartoucheRegistry", "CartoucheModule#registry"),
-  entry("payRequests", "payments/PayRequests.sol", "PayRequests", "CartoucheModule#payRequests"),
+  entry("cartoucheRegistry", "claims/CartoucheRegistry.sol", "CartoucheRegistry", "CartoucheModule#CartoucheRegistry"),
+  entry("payRequests", "payments/PayRequests.sol", "PayRequests", "CartoucheModule#PayRequests"),
 ].join("\n\n");
 
 mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, `${body}\n`);
 console.log(`Wrote ${target}`);
-console.log(`CartoucheRegistry: ${addresses["CartoucheModule#registry"] ?? "not deployed"}`);
-console.log(`PayRequests: ${addresses["CartoucheModule#payRequests"] ?? "not deployed"}`);
+console.log(`CartoucheRegistry: ${addresses["CartoucheModule#CartoucheRegistry"] ?? "not deployed"}`);
+console.log(`PayRequests: ${addresses["CartoucheModule#PayRequests"] ?? "not deployed"}`);

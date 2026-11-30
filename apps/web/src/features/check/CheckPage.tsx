@@ -10,7 +10,7 @@ import { cartoucheRegistryAbi, cartoucheRegistryAddress } from "../../chain/gene
 import { EVM_CHAIN_ID, explorerTxUrl } from "../../chain/rest.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
-import { REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
 import { config } from "../../wagmi.js";
 import { PLATFORM_NAMES, normalizeHandle } from "../claim/claimText.js";
 import { revokeClaim } from "../claim/publishClaim.js";
@@ -19,7 +19,7 @@ import { checkProof, claimState, keyHashOf, type OnChainClaim } from "./claimSta
 import { proofWithCache } from "./proofCache.js";
 
 async function readRegistry<T>(functionName: string, args: readonly unknown[]): Promise<T> {
-  if (!cartoucheRegistryAddress) throw new Error(REFUSALS.notDeployed);
+  if (!cartoucheRegistryAddress) throw new Refusal(REFUSALS.notDeployed);
   const params = { chainId: EVM_CHAIN_ID, address: cartoucheRegistryAddress, abi: cartoucheRegistryAbi, functionName, args };
   return (await readContract(config, params as never)) as T;
 }
@@ -151,6 +151,7 @@ export function CheckPage() {
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="0x…, qor1…, alice or example.com" size={50} />{" "}
         <button type="submit">Check</button>
       </form>
+      {ids.isLoading && <p>Reading the registry…</p>}
       {ids.error && <Notice kind="error">{refusalFor(ids.error)}</Notice>}
       {ids.data && <ClaimsView ids={ids.data} />}
     </section>

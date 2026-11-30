@@ -72,7 +72,7 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 
 ## Run it locally
 
-Requirements: Node.js 22, pnpm 11, and Bowline next to this repository (see “Known limits”).
+Requirements: Node.js 22, pnpm 11, and Bowline checked out as a folder named `pq-kit` two levels above this repository's root (see “Known limits”).
 
 ```sh
 pnpm install
@@ -121,7 +121,7 @@ The explorer is https://explore.qore.network (switch it to Testnet).
 - **Gists are found by handle.** A claim records the GitHub username, not the gist, so the check page looks through the user's latest 100 public gists and reads files up to 4,096 bytes.
 - **Paid status** looks at the payee's latest 100 incoming transfers.
 - **Anyone can publish a claim naming any handle.** Only a claim whose proof is live counts as verified.
-- **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone needs Bowline checked out next to it.
+- **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone installs only when Bowline is checked out at that path: for a clone at `work/me/cartouche`, Bowline goes in `work/pq-kit`. Without it, `pnpm install` succeeds but the tests stop with `HHE901` (Hardhat cannot resolve `bowline/contracts/...`).
 
 ## Credits
 

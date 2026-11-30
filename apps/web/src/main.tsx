@@ -7,9 +7,13 @@ import { createRoot } from "react-dom/client";
 import { WagmiProvider } from "wagmi";
 
 import { App } from "./app/App.js";
+import { Refusal } from "./ui/refusals.js";
 import { config } from "./wagmi.js";
 
-const queryClient = new QueryClient();
+// A refusal is final (for example an unknown request); only network failures are retried.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: (count, error) => !(error instanceof Refusal) && count < 2 } },
+});
 
 const container = document.getElementById("root");
 if (!container) {

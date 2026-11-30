@@ -11,6 +11,7 @@ Unchanged answers saved from public services on 30 November 2026 (their sha256 a
 | `doh-cloudflare-many.json` | `GET https://cloudflare-dns.com/dns-query?name=github.com&type=TXT` |
 | `doh-cloudflare-none.json` | `GET https://cloudflare-dns.com/dns-query?name=_cartouche.example.com&type=TXT` |
 | `doh-google-none.json` | `GET https://dns.google/resolve?name=_cartouche.example.com&type=TXT` |
+| `transfers-answer.json` | `GET https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=transfer.recipient%3D%27qor15zllqqv34lp8wp7z6waen2rr77zgme2qhgy57x%27&limit=50&order_by=ORDER_BY_DESC` |
 
 sha256:
 
@@ -22,4 +23,5 @@ b9b8a0fcbfa7566d6765cc10a92a823ad8ac4e57aecb2c1282a3fd16bf3d288c  doh-google-dma
 aec8e7c61daacf9d0479ace8e0e05f23784309868c55302a57580032030f72b6  doh-google-none.json
 d9e1897705d0d796480d8ea9143974d9efa2afc52c62b362e6b8cf91813c2598  gist-answer.json
 6a44f3529329c53abb86278b5d719aeafea803588dbbc2e46703c8ea29e50cf7  user-gists-answer.json
+7d641b4e133532ec6b67e3de8c95d8f5a3333863446629ed660c4a08a089cb3b  transfers-answer.json
 ```

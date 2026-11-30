@@ -30,6 +30,9 @@ export function Layout() {
           <NavLink to="/claim" style={link}>
             Claim
           </NavLink>
+          <NavLink to="/request" style={link}>
+            Request payment
+          </NavLink>
         </nav>
         <ConnectButton chainStatus="none" showBalance={false} />
       </header>

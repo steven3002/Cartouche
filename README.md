@@ -55,4 +55,4 @@ People lose money by paying the wrong address.
 
 ## License
 
-MIT. The licence file is added with the first code.
+MIT. See [LICENSE](LICENSE).

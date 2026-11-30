@@ -2,7 +2,7 @@
 
 **Prove who owns a QoreChain address with quantum-safe signatures, and share pay links nobody can forge.**
 
-> **Status:** in development for the QoreChain *Build Before Q-Day* fest, on QoreChain testnet (`qorechain-diana`, EVM chain id 9800). This README describes the design. Setup steps, contract addresses and the live link are added as each part lands.
+> **Status:** built for the QoreChain *Build Before Q-Day* fest, on QoreChain testnet (`qorechain-diana`, EVM chain id 9800). The contracts, the web app and their tests are done; the testnet deployment, its addresses and the public link are added here as soon as the deployer account has test QOR.
 
 ## Why
 
@@ -50,29 +50,89 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 
 | Folder | Template | What we added |
 |---|---|---|
-| `apps/contracts` | `hardhat` (Hardhat 3, viem, Ignition, the `window` helper) | the two contracts, their tests, the deploy module and two scripts |
-| `apps/web` | `viem-wagmi` (Vite, React, wagmi, RainbowKit, QoreX) | the pages, the proof checks and the look-alike guard |
+| `apps/contracts` | `hardhat` (Hardhat 3, viem, Ignition, the `window` helper) | `contracts/claims/CartoucheRegistry.sol`, `contracts/payments/PayRequests.sol`, their tests, `ignition/modules/Cartouche.ts`, `scripts/checkPrecompiles.ts`, `scripts/exportAbi.ts` |
+| `apps/web` | `viem-wagmi` (Vite, React, wagmi, RainbowKit, QoreX) | the pages in `src/features/`, the app shell in `src/app/`, `src/ui/`, `src/chain/`, unit tests in `test/` |
 
-`--no-install` lets the repository root install both apps once, as a pnpm workspace with one lockfile:
+`--no-install` lets the repository root install both apps once, as a pnpm workspace with one lockfile.
+
+### Contracts
+
+- **`CartoucheRegistry`**: `publishClaim(platform, handle, nonce, expiry, signature)` rebuilds the claim text from its inputs and the caller, then checks the caller's ML-DSA-87 signature with `PQApproval` from our Bowline library: the key comes from the `pqcKeyStatus` precompile and must be registered and possession-proven, and `pqcVerify` must return true. An inactive precompile (empty answer) is a refusal. The claim stores `keccak256` of the key, so a later key rotation shows as “re-sign needed”. `revokeClaim(id)` is for the owner only. Reads: `getClaim`, `claimIdsOf`, `claimIdsOfHandle`, `claimsOf` (active claims) and `claimText`.
+- **`PayRequests`**: `createRequest(amountUqor, note, expiry, nonce, signature)` hashes the note itself, so the stored note always matches the signed one, and checks the payee's signature the same way. Reads: `requestOf`, `requestIdsOf`, `requestText`.
+- The signed texts are `cartouche-v1|claim|9800|<registry>|<github or domain>|<handle>|<owner>|<nonce>|<expiry>` and `cartouche-v1|pay|9800|<payrequests>|<payee>|<amountUqor>|<noteHash>|<nonce>|<expiry>`. QoreX signs `qorechain-msg-v1|qorechain-diana|<text>`; the contracts rebuild exactly that. Both apps are tested against the same vectors (`apps/contracts/test/vectors/texts.json`).
+- The ABIs (and, once deployed, the addresses) are written to `apps/web/src/chain/generated/contracts.ts` by `pnpm --filter contracts export:abi`.
+
+### Web app
+
+- **Claim** (`/claim`): sign the claim in QoreX, publish the text in a public gist or a `_cartouche.<domain>` TXT record (value `cartouche-v1 <address> <nonce>`), let the app check it, then send `publishClaim`.
+- **Check** (`/check`) and **profile** (`/@handle`): every claim is read from chain and its proof is looked up again (GitHub API and gist files; Cloudflare, then Google DNS-over-HTTPS). “Quantum-safe verified” appears only when the claim is active, signed with the owner's current key and its proof was found just now. GitHub answers are cached for 10 minutes.
+- **Request payment** (`/request`): sign an amount, note and expiry; share `/pay/<id>` or its QR code.
+- **Pay** (`/pay/<id>`): terms from chain, the payee's claims, the look-alike guard, then a native QOR transfer through QoreX `signAndBroadcast` with the memo `cartouche:pay:<id>`. QoreX signs it with both its classical and its ML-DSA-87 key. Paid status reads transfers to the payee from QoreChain REST and matches the memo.
+- **Look-alike guard**: an address that shares the first 3 and last 4 of its 40 hex characters with an address you paid or saw verified, but is different, is blocked until you tick that you checked every character. Addresses are always shown in full, in both their `0x` and `qor1` forms.
+
+## Run it locally
+
+Requirements: Node.js 22, pnpm 11, and Bowline next to this repository (see “Known limits”).
 
 ```sh
-pnpm install      # Node.js 22 and pnpm 11
-pnpm test         # every app's tests
-pnpm build        # every app's build
+pnpm install
+pnpm test                    # contracts (Hardhat, simulated network) and web (Vitest)
+pnpm build                   # contracts build and web production build
+pnpm --filter web dev        # http://localhost:5173
 ```
 
-## Built with
+Use QoreX on Testnet. Before the first signature, the account needs a registered post-quantum key: send one transaction from QoreX.
 
-- QoreChain testnet, the QoreX wallet, and the `pqcVerify` and `pqcKeyStatus` precompiles
-- `create-qorechain-dapp` (hardhat and viem-wagmi templates)
-- Solidity, Hardhat 3, viem, wagmi, RainbowKit, React, TypeScript and pnpm
-- Bowline, our open-source helper library for QoreChain post-quantum approvals (repository link to follow)
+### Deploy the contracts yourself
 
-## Roadmap
+```sh
+cd apps/contracts
+cp .env.example .env         # set QORE_MNEMONIC and the matching PRIVATE_KEY of a funded testnet account
+pnpm window register         # once: registers the account's ML-DSA-87 key
+pnpm window open             # opens an EVM window (do this before any window limited to contracts)
+pnpm deploy                  # Ignition: ignition/modules/Cartouche.ts on qorechainTestnet
+pnpm check:precompiles 0xYourAddress
+pnpm export:abi              # writes the ABIs and addresses into apps/web
+```
 
-- [ ] Contracts, tests and testnet deployment
-- [ ] Claims, profiles and live proof checks
-- [ ] Pay requests, payments and the look-alike guard
+### Deploy the web app on Vercel
+
+Import the repository in Vercel with **Root Directory** `apps/web` with the Vite framework preset, build command `pnpm build` and output directory `dist`. `apps/web/vercel.json` rewrites every path to `index.html`, so links such as `/@alice` and `/pay/7` open directly.
+
+## Testnet deployment
+
+| Contract | 0x address | qor1 address |
+|---|---|---|
+| `CartoucheRegistry` | pending | pending |
+| `PayRequests` | pending | pending |
+
+The explorer is https://explore.qore.network (switch it to Testnet).
+
+## Tests
+
+- `apps/contracts`: 25 tests on Hardhat's simulated network with Bowline's precompile test doubles: valid claims and requests, signatures from the wrong account or for another contract, replayed nonces, expiry, handle and note limits, revocation, keys without proof of possession, and inactive precompiles.
+- `apps/web`: 76 Vitest tests: the signed texts against the shared vectors, gist and DNS parsing against answers saved from GitHub, Cloudflare and Google, claim states, the cache, every refusal message, the look-alike rule, the history and paid status against a saved QoreChain REST answer.
+
+## Known limits
+
+- **Testnet only.** QoreChain's PQC precompiles are active on testnet; on mainnet they need a chain upgrade and a governance vote.
+- **QoreX accounts.** QoreX signs EVM transactions (publishing a claim, creating a request) only from accounts imported from MetaMask (coin type 60). Payments use the native lane and work from any QoreX account.
+- **GitHub limits.** Without a token, GitHub allows 60 API requests an hour per IP address. The app caches each check for 10 minutes and reads gist files from gist.githubusercontent.com, which does not use that quota.
+- **Gists are found by handle.** A claim records the GitHub username, not the gist, so the check page looks through the user's latest 100 public gists and reads files up to 4,096 bytes.
+- **Paid status** looks at the payee's latest 100 incoming transfers.
+- **Anyone can publish a claim naming any handle.** Only a claim whose proof is live counts as verified.
+- **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone needs Bowline checked out next to it.
+
+## Credits
+
+- [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0 (Apache-2.0): the `hardhat` and `viem-wagmi` templates.
+- QoreChain: `@qorechain/evm` and `@qorechain/sdk` 0.14.0, `@qorechain/qorex-rainbowkit` 0.1.0 (Apache-2.0); the QoreX wallet; the `pqcVerify` and `pqcKeyStatus` precompiles.
+- **Bowline**, our own open-source helper library for QoreChain post-quantum approvals (MIT): `PQApproval`, `PQText`, `approvalText`, `signText`, `sendNative`, `keyStatus` and the test doubles. It uses OpenZeppelin Contracts `Strings` (MIT), `@qorechain/pqc` 0.2.3 and `@qorechain/qoresign` 0.2.0 (Apache-2.0).
+- Web: React 18.3.1, React Router (`react-router-dom` 7.18.7), wagmi 2.19.5, viem 2.53.1, RainbowKit 2.2.11, TanStack Query 5, `qrcode` 1.5.4, Vite 5 (all MIT).
+- Contracts and tooling: Hardhat 3.23.0 with the viem toolbox and Ignition (MIT), `@cosmjs/stargate` 0.39.0 (Apache-2.0), TypeScript 5.9.3 (Apache-2.0), tsx and Vitest 3.2.7 (MIT).
+- Research: the look-alike rule and its mitigations come from Tsuchiya and Christin, “Blockchain Address Poisoning”, USENIX Security 2025.
+
+ke guard
 - [ ] Public deployment and demo video
 
 ## License

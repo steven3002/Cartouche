@@ -1,13 +1,18 @@
 # How AI was used
 
-Cartouche was built with an AI coding assistant working under a written plan, a list of checked facts and the builder's review.
+Cartouche was built with an AI coding assistant working from a written plan: a product description, a flow document, a fixed file map and a ledger of checked facts. The builder set the rules, reviewed every change through pull requests, and owns every decision.
 
 ## What the assistant did
 
-- Read the QoreChain documentation, the template output and each library at its pinned version before writing code that relies on it.
-- Scaffolded both apps with `create-qorechain-dapp` and set up the pnpm workspace.
+- **Research before code.** It checked each fact the code relies on by running it or reading the source at a pinned version: GitHub's gist API answers (including truncation and the list endpoint), the DNS-over-HTTPS answer formats of Cloudflare and Google, RFC 1035's TXT limits, React Router's path matching, the QoreChain REST transfer query, Hardhat Ignition's deployment layout, and the QoreChain precompiles on testnet. Each fact was logged with its source.
+- **Scaffolding.** It ran `create-qorechain-dapp` for both templates and set up the pnpm workspace, keeping the templates' structure.
+- **Contracts.** It wrote `CartoucheRegistry` and `PayRequests` on top of Bowline's `PQApproval` and `PQText`, and their tests. The text vectors both apps are tested against were written by a separate script with plain string joining, so the code under test does not check itself.
+- **Web app.** It wrote the pages, the proof checks, the look-alike guard, paid status and the plain-English refusals, with Vitest tests against answers saved from the real services.
+- **Proof that the tests bite.** For every refusal it removed the check from the code, confirmed that a test failed, and restored the file byte for byte (46 such breaks across both apps).
+- **Docs.** It drafted this file and the README.
 
 ## What people did
 
-- Chose the product, its scope and its design, and approved the architecture.
-- Reviewed every change through pull requests before it was merged.
+- Chose the product, its scope and the post-quantum design, and approved the architecture.
+- Decided the rules the assistant worked under: verify before relying on anything, testnet only, no secrets in the repository, and every change through a reviewed pull request.
+- Own the steps that need a person: the QoreX wallet sittings, publishing the gist for the live GitHub check, the public deployment and the demo video.

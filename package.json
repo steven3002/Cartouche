@@ -1,0 +1,13 @@
+{
+  "name": "cartouche",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Quantum-safe identity claims and pay requests on QoreChain.",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "dev": "pnpm --filter web dev"
+  }
+}

@@ -29,6 +29,17 @@ export function differingIndexes(a: string, b: string): Set<number> {
   return out;
 }
 
+/** How many hex characters two addresses share at the start and at the end, ignoring letter case. */
+export function sharedEnds(a: string, b: string): { first: number; last: number } {
+  const x = normalizeAddress(a).slice(2);
+  const y = normalizeAddress(b).slice(2);
+  let first = 0;
+  while (first < 40 && x[first] === y[first]) first++;
+  let last = 0;
+  while (last < 40 - first && x[39 - last] === y[39 - last]) last++;
+  return { first, last };
+}
+
 export interface DiffGroup {
   /** 0 to 9: which group of four hex characters. */
   index: number;

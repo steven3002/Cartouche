@@ -55,6 +55,7 @@ describe("refusalFor", () => {
     expect(REFUSALS.claimExpired).toBe("This claim has expired.");
     expect(REFUSALS.claimRevoked).toBe("The owner revoked this claim.");
     expect(REFUSALS.requestExpired).toBe("This pay request has expired.");
+    expect(REFUSALS.handleConflict("@alice")).toContain("@alice proves more than one address");
     expect(REFUSALS.lookalike).toBe("This address looks like one you know but is different. Check every character.");
   });
 });

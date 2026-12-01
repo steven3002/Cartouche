@@ -14,6 +14,10 @@ export const REFUSALS = {
   dnsUnavailable: "The DNS lookup service did not answer. Try again in a minute.",
   gistProofGone: (handle: string) => `No public gist from @${handle} contains this claim's text now.`,
   dnsProofGone: (domain: string) => `The TXT record at _cartouche.${domain} no longer matches this claim.`,
+  handleConflict: (label: string) =>
+    `${label} proves more than one address, so the account may be shared or compromised. No address is shown as its verified owner. Confirm with the person which address is theirs before you pay.`,
+  checkedNothing: "This request's payments could not all be checked. Look at the payee's transfers in the explorer before you pay.",
+  paymentUnknown: "We could not check whether this request is already paid. Look at the payee's transfers in the explorer before you pay.",
   keyChanged: "This claim was signed with an older key. Ask the owner to sign it again.",
   claimExpired: "This claim has expired.",
   claimRevoked: "The owner revoked this claim.",

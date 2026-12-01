@@ -24,7 +24,7 @@ export interface ProofResult {
   checkedAt: number;
 }
 
-export type ClaimStatus = "verified" | "revoked" | "expired" | "key-changed" | "proof-failed" | "checking";
+export type ClaimStatus = "verified" | "revoked" | "expired" | "key-changed" | "proof-failed" | "conflict" | "checking";
 
 export interface ClaimState {
   status: ClaimStatus;

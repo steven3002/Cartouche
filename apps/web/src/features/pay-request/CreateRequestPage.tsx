@@ -116,7 +116,7 @@ export function CreateRequestPage() {
       <p>
         <label>
           Note ({noteBytes(note)}/{MAX_NOTE_BYTES} bytes){" "}
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Logo design, invoice 42" size={50} />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Logo design, invoice 42" style={{ width: "100%", maxWidth: "32rem", boxSizing: "border-box" }} />
         </label>
       </p>
       <p>

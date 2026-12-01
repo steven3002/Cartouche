@@ -18,3 +18,8 @@ export async function restGet<T>(path: string, fetchImpl: typeof fetch = fetch):
   if (!res.ok) throw new Error(`QoreChain REST answered HTTP ${res.status} for ${path}`);
   return (await res.json()) as T;
 }
+
+/** An account's page in the explorer, where every transfer to it can be read. */
+export function explorerAddressUrl(qor1Address: string): string {
+  return `https://explore.qore.network/address/${qor1Address}`;
+}

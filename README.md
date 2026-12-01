@@ -67,7 +67,7 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 - **Claim** (`/claim`): sign the claim in QoreX, publish the text in a public gist or a `_cartouche.<domain>` TXT record (value `cartouche-v1 <address> <nonce>`), let the app check it, then send `publishClaim`.
 - **Check** (`/check`) and **profile** (`/@handle`): every claim is read from chain and its proof is looked up again (GitHub API and gist files; Cloudflare, then Google DNS-over-HTTPS). “Quantum-safe verified” appears only when the claim is active, signed with the owner's current key and its proof was found just now. GitHub answers are cached for 10 minutes.
 - **Request payment** (`/request`): sign an amount, note and expiry; share `/pay/<id>` or its QR code.
-- **Pay** (`/pay/<id>`): terms from chain, the payee's claims, the look-alike guard, then a native QOR transfer through QoreX `signAndBroadcast` with the memo `cartouche:pay:<id>`. QoreX signs it with both its classical and its ML-DSA-87 key. Paid status reads transfers to the payee from QoreChain REST and matches the memo.
+- **Pay** (`/pay/<id>`): terms from chain, the payee's claims, the look-alike guard, then a native QOR transfer through QoreX `signAndBroadcast` with the memo `cartouche:pay:<PayRequests address>:<id>`, which ties the payment to one request of one contract. QoreX signs it with both its classical and its ML-DSA-87 key. Paid status reads the payee's transfers from QoreChain REST, from the block the request was created in, page by page, and counts only successful transfers that carry the request's memo and cover the amount; if it cannot read every transfer it says so instead of calling the request unpaid.
 - **Look-alike guard**: an address that shares the first 3 and last 4 of its 40 hex characters with an address you paid or saw verified, but is different, is blocked until you tick that you checked every character. Addresses are always shown in full, in both their `0x` and `qor1` forms.
 
 ## Run it locally
@@ -115,7 +115,7 @@ A first run with test accounts driven from Node (not QoreX), each signing with i
 | Claim 1: GitHub `steven3002`, checked by `pqcVerify` on chain | `0x18a059327a2623a1d2125572496f657ac4f8ccacfca6dbe12c7e48f9fc3d5772` | 502,569 |
 | Claim 2: a domain claim, then revoked | `0x25d8b3869c69c75de38627bbc00a7f860373ec0b33124341c85e6da79977346a`, revoked in `0xc8fd2b5adb337bddd8025ae208eb8fd3f1eb9e4724f1869d1c2ec826ec1afbcb` | 468,367 and 30,027 |
 | Pay request 1: 0.25 QOR | `0x6d51bbcc8b4ce35f277cde35d7b62de6e76a1e2ae808450eb2e61ace0a2a7627` | 565,228 |
-| Its payment: native transfer with memo `cartouche:pay:1`, hybrid-signed (`PQCHybridSignature`, ML-DSA-87) | `701F18C869BA869AEBF3332FA6C33ACAB8D6618FB8947BCBF4B883D846A3BB4A` | |
+| Its payment: native transfer with memo `cartouche:pay:1` (the first memo format), hybrid-signed (`PQCHybridSignature`, ML-DSA-87) | `701F18C869BA869AEBF3332FA6C33ACAB8D6618FB8947BCBF4B883D846A3BB4A` | |
 
 The explorer is https://explore.qore.network (switch it to Testnet).
 
@@ -130,7 +130,8 @@ The explorer is https://explore.qore.network (switch it to Testnet).
 - **QoreX accounts.** QoreX signs EVM transactions (publishing a claim, creating a request) only from accounts imported from MetaMask (coin type 60). Payments use the native lane and work from any QoreX account.
 - **GitHub limits.** Without a token, GitHub allows 60 API requests an hour per IP address. The app caches each check for 10 minutes and reads gist files from gist.githubusercontent.com, which does not use that quota.
 - **Gists are found by handle.** A claim records the GitHub username, not the gist, so the check page looks through the user's latest 100 public gists and reads files up to 4,096 bytes.
-- **Paid status** looks at the payee's latest 100 incoming transfers.
+- **Paid status** reads every transfer to the payee since the request was created, up to 2,000; a busier payee is reported as unchecked. Requests 1 and 2 were paid with the first memo format (`cartouche:pay:<id>`), which is accepted only for those two requests of the first deployment.
+- **A handle with several owners.** When a GitHub username or domain has live proofs for two or more addresses, no address is shown as verified and the pages say so.
 - **Anyone can publish a claim naming any handle.** Only a claim whose proof is live counts as verified.
 - **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone installs only when Bowline is checked out at that path: for a clone at `work/me/cartouche`, Bowline goes in `work/pq-kit`. Without it, `pnpm install` succeeds but the tests stop with `HHE901` (Hardhat cannot resolve `bowline/contracts/...`).
 

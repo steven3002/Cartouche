@@ -55,7 +55,7 @@ describe("amounts and memos", () => {
     expect(() => parseQor(raw)).toThrow();
   });
 
-  it("names the request in the payment memo", () => {
-    expect(paymentMemo(7n)).toBe("cartouche:pay:7");
+  it("names the contract and the request in the payment memo", () => {
+    expect(paymentMemo("0xfb08182bAc1288773Fb7deAd62Df0Ce389244aa4", 7n)).toBe("cartouche:pay:0xfb08182bac1288773fb7dead62df0ce389244aa4:7");
   });
 });

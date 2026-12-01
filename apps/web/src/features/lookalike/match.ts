@@ -28,3 +28,42 @@ export function differingIndexes(a: string, b: string): Set<number> {
   for (let i = 0; i < 40; i++) if (x[i] !== y[i]) out.add(i);
   return out;
 }
+
+export interface DiffGroup {
+  /** 0 to 9: which group of four hex characters. */
+  index: number;
+  known: string;
+  candidate: string;
+  /** Positions inside the group (0 to 3) whose characters differ. */
+  differing: number[];
+}
+
+/**
+ * Both addresses split into ten groups of four hex characters, aligned position by position, with
+ * the characters that differ: what the look-alike comparison draws.
+ */
+export function diffGroups(known: string, candidate: string): DiffGroup[] {
+  const k = normalizeAddress(known).slice(2);
+  const c = normalizeAddress(candidate).slice(2);
+  const marks = differingIndexes(known, candidate);
+  return Array.from({ length: 10 }, (_, g) => ({
+    index: g,
+    known: k.slice(g * 4, g * 4 + 4),
+    candidate: c.slice(g * 4, g * 4 + 4),
+    differing: [0, 1, 2, 3].filter((j) => marks.has(g * 4 + j)),
+  }));
+}
+
+/**
+ * A made-up look-alike of `real` for the demo: the same first 3 and last 4 hex characters, every
+ * character in between changed. It is generated, never a real attacker's address.
+ */
+export function demoLookalike(real: string): string {
+  const hex = normalizeAddress(real).slice(2);
+  const middle = hex
+    .slice(PREFIX_CHARS, 40 - SUFFIX_CHARS)
+    .split("")
+    .map((ch) => ((parseInt(ch, 16) + 7) % 16).toString(16))
+    .join("");
+  return `0x${hex.slice(0, PREFIX_CHARS)}${middle}${hex.slice(40 - SUFFIX_CHARS)}`;
+}

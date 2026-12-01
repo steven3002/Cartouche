@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
 
 import { CheckPage } from "../features/check/CheckPage.js";
 import { ClaimPage } from "../features/claim/ClaimPage.js";
+import { DemoPage } from "../features/demo/DemoPage.js";
+import { LandingPage } from "../features/landing/LandingPage.js";
 import { CreateRequestPage } from "../features/pay-request/CreateRequestPage.js";
 import { PayPage } from "../features/payment/PayPage.js";
 import { ProfilePage } from "../features/profile/ProfilePage.js";
@@ -27,11 +29,12 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<CheckPage />} />
+          <Route index element={<LandingPage />} />
           <Route path="check" element={<CheckPage />} />
           <Route path="claim" element={<ClaimPage />} />
           <Route path="request" element={<CreateRequestPage />} />
           <Route path="pay/:id" element={<PayPage />} />
+          <Route path="demo" element={<DemoPage />} />
           <Route path=":profile" element={<ProfileRoute />} />
           <Route path="*" element={<NotFound />} />
         </Route>

@@ -76,7 +76,7 @@ export function LookalikeGate({
             <OctagonX aria-hidden="true" className="h-6 w-6" />
           </span>
           <div>
-            <h2 id="lookalike-heading" ref={headingRef} tabIndex={-1} className="text-[22px] font-bold leading-7 text-ink">
+            <h2 id="lookalike-heading" ref={headingRef} tabIndex={-1} className="text-[22px] font-bold leading-7 text-ink focus:outline-none">
               Stop: this address imitates one you've {knownPhrase(first?.source)}.
             </h2>
             <p className="mt-1 text-[15px] leading-6 text-ink" aria-hidden="true">

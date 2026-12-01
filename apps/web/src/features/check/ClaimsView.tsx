@@ -39,9 +39,10 @@ function HandleGroup(props: {
   shown: OnChainClaim[];
   onConflict: (key: string, conflict: HandleConflict | undefined) => void;
   compact?: boolean;
+  hero?: boolean;
   verifiedOnly?: boolean;
 }) {
-  const { platform, handle, shown, onConflict, compact, verifiedOnly } = props;
+  const { platform, handle, shown, onConflict, compact, hero, verifiedOnly } = props;
   const registry = cartoucheRegistryAddress as Address;
   const all = useQuery({ queryKey: ["handle-claims", platform, handle], queryFn: () => claimsForHandle(platform, handle) });
   const claims = useMemo(() => {
@@ -65,14 +66,14 @@ function HandleGroup(props: {
   const verified = visible.filter(({ i }) => states[i]?.verified);
   const others = visible.filter(({ i }) => !states[i]?.verified);
   const card = ({ c, i }: { c: OnChainClaim; i: number }) => (
-    <CartoucheCard key={c.id.toString()} claim={c} state={states[i]} proof={proofs[i]} error={errors[i]} onRecheck={() => void recheck(i)} compact={compact} />
+    <CartoucheCard key={c.id.toString()} claim={c} state={states[i]} proof={proofs[i]} error={errors[i]} onRecheck={() => void recheck(i)} compact={compact} hero={hero} />
   );
   return (
     <>
       {all.error ? <Notice kind="error">{refusalFor(all.error)}</Notice> : null}
       {conflict && <ConflictNotice conflict={conflict} />}
       {!all.data ? (
-        shown.map((c) => <CartoucheCard key={c.id.toString()} claim={c} compact={compact} />)
+        shown.map((c) => <CartoucheCard key={c.id.toString()} claim={c} compact={compact} hero={hero} />)
       ) : (
         <>
           {verified.map(card)}
@@ -91,11 +92,14 @@ export function ClaimsView({
   ids,
   onConflicts,
   compact,
+  hero,
   verifiedOnly,
 }: {
   ids: readonly bigint[];
   onConflicts?: (conflicts: HandleConflict[]) => void;
   compact?: boolean;
+  /** The landing-page sample: the name only in the seal, no meta row. */
+  hero?: boolean;
   /** Show only verified owners when there is one (the landing hero); the conflict warning still shows. */
   verifiedOnly?: boolean;
 }) {
@@ -130,7 +134,7 @@ export function ClaimsView({
   return (
     <>
       {groups.map((g) => (
-        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} compact={compact} verifiedOnly={verifiedOnly} />
+        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} compact={compact} hero={hero} verifiedOnly={verifiedOnly} />
       ))}
     </>
   );

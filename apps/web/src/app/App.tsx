@@ -9,7 +9,11 @@ import { Notice } from "../ui/Notice.js";
 import { Layout } from "./Layout.js";
 
 function NotFound() {
-  return <Notice kind="info">This page does not exist. Profiles look like /@username.</Notice>;
+  return (
+    <section className="legacy-page">
+      <Notice kind="info">This page does not exist. Profiles look like /@username.</Notice>
+    </section>
+  );
 }
 
 /** React Router matches a whole path segment only, so `/@alice` arrives here as the segment `@alice`. */

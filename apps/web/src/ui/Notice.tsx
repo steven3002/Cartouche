@@ -1,23 +1,33 @@
+import { Check, CircleX, Info, TriangleExclamationPoint, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 export type NoticeKind = "error" | "info" | "ok" | "warn";
 
-const COLORS: Record<NoticeKind, { border: string; background: string }> = {
-  error: { border: "#b42318", background: "#fef3f2" },
-  warn: { border: "#b54708", background: "#fffaeb" },
-  info: { border: "#175cd3", background: "#eff8ff" },
-  ok: { border: "#067647", background: "#ecfdf3" },
+/**
+ * Each kind has its own colour band, icon shape and word, so it reads without colour. Green is kept
+ * for a verified identity alone, so a done step ("ok") is ink on sage, not green.
+ */
+const KINDS: Record<NoticeKind, { box: string; icon: LucideIcon; iconClass: string; word: string }> = {
+  error: { box: "border-danger/50 bg-danger-tint", icon: CircleX, iconClass: "text-danger", word: "Problem" },
+  warn: { box: "border-warning/50 bg-warning-tint", icon: TriangleExclamationPoint, iconClass: "text-warning", word: "Needs attention" },
+  info: { box: "border-line-strong/50 bg-neutral-tint", icon: Info, iconClass: "text-muted", word: "Note" },
+  ok: { box: "border-ink/20 bg-sage", icon: Check, iconClass: "text-ink", word: "Done" },
 };
 
 /** A plain-English status or refusal message. */
 export function Notice({ kind, children }: { kind: NoticeKind; children: ReactNode }) {
-  const c = COLORS[kind];
+  const k = KINDS[kind];
+  const Icon = k.icon;
   return (
     <div
       role={kind === "error" || kind === "warn" ? "alert" : "status"}
-      style={{ borderLeft: `4px solid ${c.border}`, background: c.background, color: "#101828", padding: "0.6rem 0.9rem", margin: "0.75rem 0", borderRadius: 4 }}
+      className={`my-3 flex gap-3 rounded-2xl border px-4 py-3 text-[15px] leading-6 text-ink ${k.box}`}
     >
-      {children}
+      <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${k.iconClass}`} strokeWidth={2} />
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <span className="sr-only">{k.word}: </span>
+        {children}
+      </div>
     </div>
   );
 }

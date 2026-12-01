@@ -135,6 +135,15 @@ The explorer is https://explore.qore.network (switch it to Testnet).
 - **Anyone can publish a claim naming any handle.** Only a claim whose proof is live counts as verified.
 - **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone installs only when Bowline is checked out at that path: for a clone at `work/me/cartouche`, Bowline goes in `work/pq-kit`. Without it, `pnpm install` succeeds but the tests stop with `HHE901` (Hardhat cannot resolve `bowline/contracts/...`).
 
+## Design and credits
+
+- **Fonts**, self-hosted through [Fontsource](https://fontsource.org) 5.3.0 (MIT packaging): [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) for the interface, [Instrument Serif](https://github.com/Instrument/instrument-serif) for headlines and [Atkinson Hyperlegible Mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono) for addresses, amounts and signed text (it tells 0 from O and 1 from l). All three are under the SIL Open Font License 1.1.
+- **Icons**: [Lucide](https://lucide.dev) (`lucide-react` 1.84.0, ISC; icons derived from Feather are MIT).
+- **Styling**: [Tailwind CSS](https://tailwindcss.com) 3.4.19 with PostCSS and Autoprefixer (all MIT). Version 3 because version 4 needs Safari 16.4, and the QoreX app supports iOS from 15.1.
+- Visual style inspired by designs on Dribbble.
+
+Colours, type sizes and every text and control colour pair meet WCAG 2.2 AA contrast; status is always shown with an icon and words, never colour alone.
+
 ## Credits
 
 - [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0 (Apache-2.0): the `hardhat` and `viem-wagmi` templates.

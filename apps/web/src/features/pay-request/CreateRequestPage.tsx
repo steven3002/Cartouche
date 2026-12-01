@@ -75,7 +75,7 @@ export function CreateRequestPage() {
   if (created) {
     const link = `${window.location.origin}/pay/${created.id}`;
     return (
-      <section>
+      <section className="legacy-page">
         <h1>Pay request {created.id.toString()}</h1>
         <Notice kind="ok">
           Your request for {formatQor(created.amountUqor)} is on chain.{" "}
@@ -97,7 +97,7 @@ export function CreateRequestPage() {
   }
 
   return (
-    <section>
+    <section className="legacy-page">
       <h1>Request a payment</h1>
       <p>
         Sign the amount, a note and an expiry with your post-quantum key in QoreX. The PayRequests contract checks the signature

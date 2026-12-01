@@ -89,7 +89,7 @@ export function ClaimPage() {
     });
 
   return (
-    <section>
+    <section className="legacy-page">
       <h1>Claim an identity</h1>
       <p>
         Link your QoreChain address to a GitHub account or a domain. You sign a short statement with your post-quantum key

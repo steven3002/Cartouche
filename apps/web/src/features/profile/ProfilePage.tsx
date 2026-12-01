@@ -10,7 +10,7 @@ import { claimIdsFor } from "../check/registryReads.js";
 export function ProfilePage({ handle }: { handle: string }) {
   const ids = useQuery({ queryKey: ["ids", handle], queryFn: () => claimIdsFor(handle) });
   return (
-    <section>
+    <section className="legacy-page">
       <h1>@{handle}</h1>
       <p>
         Claims published for <strong>{handle}</strong> on QoreChain testnet. A claim shows “Quantum-safe verified” only when its

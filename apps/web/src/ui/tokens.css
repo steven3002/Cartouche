@@ -1,0 +1,132 @@
+/* Self-hosted fonts (latin subsets only): Plus Jakarta Sans for the interface, Instrument Serif for
+   display lines, Atkinson Hyperlegible Mono for addresses, amounts and signed text. All SIL OFL 1.1. */
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/latin-700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  ::placeholder {
+    color: #565c50;
+    opacity: 1;
+  }
+  ::selection {
+    background: #12160f;
+    color: #d7f76e;
+  }
+  /* One focus style everywhere: a 2px ink ring, only for keyboard focus. Dark surfaces switch to lime. */
+  :focus-visible {
+    outline: 2px solid #12160f;
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #d7f76e;
+  }
+  button,
+  a,
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-variant-ligatures: none;
+  }
+}
+
+@layer components {
+  .mono {
+    @apply font-mono;
+    font-variant-ligatures: none;
+    letter-spacing: 0.02em;
+  }
+  .sr-only-focusable:not(:focus) {
+    @apply sr-only;
+  }
+}
+
+/* Motion: short and only for cause and effect; none at all when the person asks for less. */
+@keyframes seal-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-seal {
+  stroke-dasharray: 1;
+  animation: seal-draw 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.anim-bar {
+  animation: fade-in 60ms linear 240ms both;
+}
+.anim-fade {
+  animation: fade-in 120ms linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Pages not yet rebuilt on the new components keep readable defaults (removed page by page). */
+.legacy-page {
+  @apply mx-auto w-full max-w-app px-4 pb-16 pt-8 sm:px-6;
+}
+.legacy-page :where(h1) {
+  @apply mb-3 font-display text-[40px] leading-tight;
+}
+.legacy-page :where(h2) {
+  @apply mb-2 mt-8 text-xl font-bold;
+}
+.legacy-page :where(h3) {
+  @apply text-lg font-bold;
+}
+.legacy-page :where(p) {
+  @apply my-3;
+}
+.legacy-page :where(a) {
+  @apply font-semibold underline underline-offset-4;
+}
+.legacy-page :where(input:not([type="radio"]):not([type="checkbox"]), select) {
+  @apply min-h-12 rounded-2xl border border-line-strong bg-card px-4 text-base;
+}
+.legacy-page :where(button) {
+  @apply my-1 min-h-12 rounded-full bg-ink px-6 font-semibold text-white disabled:bg-neutral-tint disabled:text-muted;
+}
+.legacy-page :where(pre) {
+  @apply rounded-2xl bg-sage p-3 text-sm;
+}

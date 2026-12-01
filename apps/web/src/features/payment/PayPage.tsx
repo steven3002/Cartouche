@@ -78,7 +78,7 @@ export function PayPage() {
   };
 
   return (
-    <section>
+    <section className="legacy-page">
       <h1>Pay request {r.id.toString()}</h1>
       <p style={{ fontSize: "1.6rem", margin: "0.5rem 0" }}>{formatQor(r.amountUqor)}</p>
       {r.note && <p>“{r.note}”</p>}

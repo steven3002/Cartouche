@@ -14,7 +14,7 @@ export function CheckPage() {
   const ids = useQuery({ queryKey: ["ids", query], queryFn: () => claimIdsFor(query), enabled: query.length > 0 });
 
   return (
-    <section>
+    <section className="legacy-page">
       <h1>Check who owns an address</h1>
       <p>
         Paste a QoreChain address (0x… or qor1…), a GitHub username, a domain or a profile link. Each claim is read from the

@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { zeroAddress } from "viem";
+import { nativeAddress } from "bowline";
+import { zeroAddress, type Address } from "viem";
 import { readContract } from "wagmi/actions";
 
 import { payRequestsAbi, payRequestsAddress } from "../../chain/generated/contracts.js";
-import { EVM_CHAIN_ID, explorerTxUrl } from "../../chain/rest.js";
+import { EVM_CHAIN_ID, explorerAddressUrl, explorerTxUrl } from "../../chain/rest.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
 import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
@@ -15,8 +16,8 @@ import type { HandleConflict } from "../check/handleConflict.js";
 import { claimIdsFor } from "../check/registryReads.js";
 import { knownAddresses, rememberAddress } from "../lookalike/history.js";
 import { LookalikeGate } from "../lookalike/LookalikeGate.js";
-import { formatQor } from "../pay-request/requestText.js";
-import { fetchPayments, isPaid } from "./paidStatus.js";
+import { formatQor, paymentMemo } from "../pay-request/requestText.js";
+import { usePaymentStatus } from "./usePaymentStatus.js";
 import { sendPayment } from "./sendPayment.js";
 
 async function loadRequest(id: bigint) {
@@ -37,14 +38,13 @@ export function PayPage() {
   const id = /^[1-9]\d{0,30}$/.test(idParam) ? BigInt(idParam) : undefined;
   const request = useQuery({ queryKey: ["request", idParam], queryFn: () => loadRequest(id as bigint), enabled: id !== undefined });
   const payee = request.data?.payee;
-  const payments = useQuery({
-    queryKey: ["payments", idParam, payee],
-    queryFn: () => fetchPayments(payee as string, id as bigint),
-    enabled: payee !== undefined,
-    refetchInterval: 15_000,
-  });
+  const payStatus = usePaymentStatus(
+    payRequestsAddress as Address,
+    request.data && payRequestsAddress ? { id: request.data.id, payee: request.data.payee, amountUqor: request.data.amountUqor, createdAt: request.data.createdAt } : undefined,
+  );
   const ids = useQuery({ queryKey: ["ids", payee], queryFn: () => claimIdsFor(payee as string), enabled: payee !== undefined });
   const [again, setAgain] = useState(false);
+  const [unknownChecked, setUnknownChecked] = useState(false);
   const [conflicts, setConflicts] = useState<HandleConflict[]>([]);
   const [conflictChecked, setConflictChecked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,17 +57,19 @@ export function PayPage() {
 
   const r = request.data;
   const expired = r.expiry <= BigInt(Math.floor(Date.now() / 1000));
-  const paid = payments.data ? isPaid(payments.data, r.amountUqor) : false;
+  const paid = payStatus.state === "paid";
+  const unknown = payStatus.state === "unknown";
+  const checking = payStatus.state === "checking";
   const known = knownAddresses(localStorage).map((k) => k.address);
 
   const pay = async () => {
     setError(undefined);
     setBusy(true);
     try {
-      const result = await sendPayment(payee, r.amountUqor, r.id);
+      const result = await sendPayment(payee, r.amountUqor, r.id, payRequestsAddress as Address);
       rememberAddress(payee, "paid", localStorage);
       setSent(result.txHash);
-      await payments.refetch();
+      await payStatus.refetch();
     } catch (e) {
       setError(refusalFor(e));
     } finally {
@@ -92,10 +94,10 @@ export function PayPage() {
       {ids.data ? <ClaimsView ids={ids.data} onConflicts={setConflicts} /> : <p>Reading the payee's identity claims…</p>}
 
       <h2>Pay</h2>
-      {paid && payments.data && (
+      {paid && (
         <Notice kind="ok">
           Paid.{" "}
-          {payments.data.map((p) => (
+          {payStatus.payments.map((p) => (
             <a key={p.txHash} href={explorerTxUrl(p.txHash)} target="_blank" rel="noreferrer" style={{ marginRight: "0.5rem" }}>
               {formatQor(p.amountUqor)} at height {p.height}
             </a>
@@ -115,18 +117,37 @@ export function PayPage() {
               with the person that this is their address.
             </label>
           )}
+          {unknown && (
+            <>
+              <Notice kind="warn">
+                {REFUSALS.paymentUnknown}{" "}
+                <a href={explorerAddressUrl(nativeAddress(payee))} target="_blank" rel="noreferrer">
+                  Open the payee in the explorer
+                </a>{" "}
+                (switch it to Testnet).
+              </Notice>
+              <label style={{ display: "block", margin: "0.75rem 0" }}>
+                <input type="checkbox" checked={unknownChecked} onChange={(e) => setUnknownChecked(e.target.checked)} /> I have looked, and this
+                request is not paid yet.
+              </label>
+            </>
+          )}
           {paid && (
             <label style={{ display: "block", margin: "0.75rem 0" }}>
               <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} /> This request is already paid.
               I want to pay it again.
             </label>
           )}
-          <button type="button" disabled={busy || (paid && !again) || (conflicts.length > 0 && !conflictChecked)} onClick={pay}>
-            {busy ? "Waiting for QoreX…" : `Pay ${formatQor(r.amountUqor)} with QoreX`}
+          <button
+            type="button"
+            disabled={busy || checking || (paid && !again) || (unknown && !unknownChecked) || (conflicts.length > 0 && !conflictChecked)}
+            onClick={pay}
+          >
+            {busy ? "Waiting for QoreX…" : checking ? "Checking whether it is already paid…" : `Pay ${formatQor(r.amountUqor)} with QoreX`}
           </button>
-          <p style={{ color: "#475467", fontSize: "0.9rem" }}>
-            A native QOR transfer, signed by QoreX with both your classical and your post-quantum key, with the memo
-            cartouche:pay:{r.id.toString()}.
+          <p style={{ color: "#475467", fontSize: "0.9rem", overflowWrap: "anywhere" }}>
+            A native QOR transfer, signed by QoreX with both your classical and your post-quantum key, with the memo{" "}
+            {paymentMemo(payRequestsAddress as Address, r.id)}.
           </p>
         </LookalikeGate>
       )}

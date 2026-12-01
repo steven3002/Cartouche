@@ -1,4 +1,5 @@
 import { nativeAddress, send, sendNative, type QorexNativeProvider } from "bowline";
+import type { Address } from "viem";
 
 import { COSMOS_CHAIN_ID } from "../../chain/rest.js";
 import { Refusal, REFUSALS } from "../../ui/refusals.js";
@@ -19,14 +20,14 @@ export async function payerAddress(): Promise<string> {
 
 /**
  * Pays a request with a native QOR transfer that QoreX signs with both its classical and its
- * ML-DSA-87 key; the memo `cartouche:pay:<id>` lets the payee find it.
+ * ML-DSA-87 key; the memo `cartouche:pay:<contract>:<id>` ties it to this request of this contract.
  */
-export async function sendPayment(payee: string, amountUqor: bigint, id: bigint) {
+export async function sendPayment(payee: string, amountUqor: bigint, id: bigint, contract: Address) {
   const from = await payerAddress();
   return sendNative({
     chainId: COSMOS_CHAIN_ID,
     messages: [send(from, nativeAddress(payee), amountUqor)],
-    memo: paymentMemo(id),
+    memo: paymentMemo(contract, id),
     native: native(),
   });
 }

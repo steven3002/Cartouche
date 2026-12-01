@@ -52,7 +52,10 @@ export function formatQor(uqor: bigint): string {
   return `${whole}${fraction ? `.${fraction}` : ""} QOR`;
 }
 
-/** The memo that ties a native payment to a request. */
-export function paymentMemo(id: bigint): string {
-  return `cartouche:pay:${id}`;
+/**
+ * The memo that ties a native payment to one request of one PayRequests contract. Naming the contract
+ * keeps a payment for request 7 of an older deployment from counting for request 7 of a newer one.
+ */
+export function paymentMemo(contract: Address, id: bigint): string {
+  return `cartouche:pay:${contract.toLowerCase()}:${id}`;
 }

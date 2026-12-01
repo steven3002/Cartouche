@@ -74,7 +74,7 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 
 ## Run it locally
 
-Requirements: Node.js 22, pnpm 11, and Bowline checked out as a folder named `pq-kit` two levels above this repository's root (see “Known limits”).
+Requirements: Node.js 22 and pnpm 11. `pnpm install` fetches Bowline from its public release (`github:steven3002/bowline#v0.3.0`).
 
 ```sh
 pnpm install
@@ -135,7 +135,6 @@ The explorer is https://explore.qore.network (switch it to Testnet).
 - **Paid status** reads every transfer to the payee since the request was created, up to 2,000; a busier payee is reported as unchecked. Requests 1 and 2 were paid with the first memo format (`cartouche:pay:<id>`), which is accepted only for those two requests of the first deployment.
 - **A handle with several owners.** When a GitHub username or domain has live proofs for two or more addresses, no address is shown as verified and the pages say so.
 - **Anyone can publish a claim naming any handle.** Only a claim whose proof is live counts as verified.
-- **Bowline by local path.** Until Bowline's public tag exists, both apps depend on it with `link:../../../../pq-kit`, so a fresh clone installs only when Bowline is checked out at that path: for a clone at `work/me/cartouche`, Bowline goes in `work/pq-kit`. Without it, `pnpm install` succeeds but the tests stop with `HHE901` (Hardhat cannot resolve `bowline/contracts/...`).
 
 ## Design and credits
 
@@ -150,7 +149,7 @@ Colours, type sizes and every text and control colour pair meet WCAG 2.2 AA cont
 
 - [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0 (Apache-2.0): the `hardhat` and `viem-wagmi` templates.
 - QoreChain: `@qorechain/evm` and `@qorechain/sdk` 0.14.0, `@qorechain/qorex-rainbowkit` 0.1.0 (Apache-2.0); the QoreX wallet; the `pqcVerify` and `pqcKeyStatus` precompiles.
-- **Bowline**, our own open-source helper library for QoreChain post-quantum approvals (MIT): `PQApproval`, `PQText`, `approvalText`, `signText`, `sendNative`, `keyStatus` and the test doubles. It uses OpenZeppelin Contracts `Strings` (MIT), `@qorechain/pqc` 0.2.3 and `@qorechain/qoresign` 0.2.0 (Apache-2.0).
+- **[Bowline](https://github.com/steven3002/bowline)** 0.3.0, our own open-source helper library for QoreChain post-quantum approvals (MIT): `PQApproval`, `PQText`, `approvalText`, `signText`, `sendNative`, `keyStatus` and the test doubles. It uses OpenZeppelin Contracts `Strings` (MIT), `@qorechain/pqc` 0.2.3 and `@qorechain/qoresign` 0.2.0 (Apache-2.0).
 - Web: React 18.3.1, React Router (`react-router-dom` 7.18.7), wagmi 2.19.5, viem 2.53.1, RainbowKit 2.2.11, TanStack Query 5, `qrcode` 1.5.4, Vite 5 (all MIT).
 - Contracts and tooling: Hardhat 3.23.0 with the viem toolbox and Ignition (MIT), `@cosmjs/stargate` 0.39.0 (Apache-2.0), TypeScript 5.9.3 (Apache-2.0), tsx and Vitest 3.2.7 (MIT).
 - Research: the look-alike rule and its mitigations come from Tsuchiya and Christin, “Blockchain Address Poisoning”, USENIX Security 2025.

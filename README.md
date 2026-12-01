@@ -64,7 +64,9 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 
 ### Web app
 
-- **Claim** (`/claim`): sign the claim in QoreX, publish the text in a public gist or a `_cartouche.<domain>` TXT record (value `cartouche-v1 <address> <nonce>`), let the app check it, then send `publishClaim`.
+- **Home** (`/`): what Cartouche does, a lookup field, a live verified profile, the look-alike problem on labelled demo addresses, and three things to try without a wallet.
+- **Look-alike demo** (`/demo`): the real look-alike guard, fed a verified testnet address and a generated copy of its first 3 and last 4 characters. Nothing is sent.
+- **Claim** (`/claim`): four steps (connect, sign, publish the proof, record on chain); the flow survives a page refresh. Sign the claim in QoreX, publish the text in a public gist or a `_cartouche.<domain>` TXT record (value `cartouche-v1 <address> <nonce>`), let the app check it, then send `publishClaim`.
 - **Check** (`/check`) and **profile** (`/@handle`): every claim is read from chain and its proof is looked up again (GitHub API and gist files; Cloudflare, then Google DNS-over-HTTPS). “Quantum-safe verified” appears only when the claim is active, signed with the owner's current key and its proof was found just now. GitHub answers are cached for 10 minutes.
 - **Request payment** (`/request`): sign an amount, note and expiry; share `/pay/<id>` or its QR code.
 - **Pay** (`/pay/<id>`): terms from chain, the payee's claims, the look-alike guard, then a native QOR transfer through QoreX `signAndBroadcast` with the memo `cartouche:pay:<PayRequests address>:<id>`, which ties the payment to one request of one contract. QoreX signs it with both its classical and its ML-DSA-87 key. Paid status reads the payee's transfers from QoreChain REST, from the block the request was created in, page by page, and counts only successful transfers that carry the request's memo and cover the amount; if it cannot read every transfer it says so instead of calling the request unpaid.
@@ -122,7 +124,7 @@ The explorer is https://explore.qore.network (switch it to Testnet).
 ## Tests
 
 - `apps/contracts`: 25 tests on Hardhat's simulated network with Bowline's precompile test doubles: valid claims and requests, signatures from the wrong account or for another contract, replayed nonces, expiry, handle and note limits, revocation, keys without proof of possession, and inactive precompiles.
-- `apps/web`: 76 Vitest tests: the signed texts against the shared vectors, gist and DNS parsing against answers saved from GitHub, Cloudflare and Google, claim states, the cache, every refusal message, the look-alike rule, the history and paid status against a saved QoreChain REST answer.
+- `apps/web`: 127 Vitest tests: the signed texts against the shared vectors, gist and DNS parsing against answers saved from GitHub, Cloudflare and Google, claim states, the cache, every refusal message, the look-alike rule and its group-by-group comparison, the history, paid status against a saved QoreChain REST answer, the five checks shown on each claim, the page notice rule and the saved claim flow.
 
 ## Known limits
 

@@ -11,6 +11,12 @@ Cartouche was built with an AI coding assistant working from a written plan: a p
 - **Proof that the tests bite.** For every refusal it removed the check from the code, confirmed that a test failed, and restored the file byte for byte (46 such breaks across both apps).
 - **Docs.** It drafted this file and the README.
 
+## How the interface was made
+
+- **The look.** The owner recreated a reference design from Dribbble images with an AI tool, as a mood board for style only: its fonts, palette, spacing, rounded cards, pill navigation and restrained motion. No layout, text, images or logo from it are used.
+- **The substance.** An AI coding session built the interface in that style from the project's own UI research: who uses each page, what they need to see, the key visuals (the cartouche around a verified name with its five checks, the look-alike comparison, the pay ticket), every screen's states and wording, and the plain-English refusals, kept word for word.
+- **Checks.** Colour contrast was computed for every pair used, pages were screenshotted at desktop and phone width and measured for sideways scrolling, and the keyboard focus and the look-alike guard's steps were driven in a browser.
+
 ## What people did
 
 - Chose the product, its scope and the post-quantum design, and approved the architecture.

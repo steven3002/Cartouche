@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useNavigate, useParams } from "react-router-dom";
 
 import { CheckPage } from "../features/check/CheckPage.js";
 import { ClaimPage } from "../features/claim/ClaimPage.js";
@@ -7,13 +7,23 @@ import { LandingPage } from "../features/landing/LandingPage.js";
 import { CreateRequestPage } from "../features/pay-request/CreateRequestPage.js";
 import { PayPage } from "../features/payment/PayPage.js";
 import { ProfilePage } from "../features/profile/ProfilePage.js";
-import { Notice } from "../ui/Notice.js";
+import { LookupForm } from "../features/check/LookupForm.js";
+import { LogoMark } from "../ui/Logo.js";
+import { ui } from "../ui/styles.js";
 import { Layout } from "./Layout.js";
 
 function NotFound() {
+  const navigate = useNavigate();
   return (
-    <section className="legacy-page">
-      <Notice kind="info">This page does not exist. Profiles look like /@username.</Notice>
+    <section className={ui.page} aria-labelledby="notfound-title">
+      <LogoMark size={64} className="text-ink" />
+      <h1 id="notfound-title" className={`${ui.h1} mt-6`}>
+        This page doesn't exist.
+      </h1>
+      <p className="mt-3 text-[17px] leading-7 text-ink/85">This page does not exist. Profiles look like /@username.</p>
+      <div className="mt-6">
+        <LookupForm onSubmit={(q) => navigate(q ? `/check?q=${encodeURIComponent(q)}` : "/check")} />
+      </div>
     </section>
   );
 }

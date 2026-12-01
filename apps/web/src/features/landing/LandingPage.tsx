@@ -20,9 +20,9 @@ import { claimIdsFor } from "../check/registryReads.js";
 import { formatQor } from "../pay-request/requestText.js";
 import { loadRequest } from "../payment/PayPage.js";
 
-/** The live sample: the owner's own GitHub claim and the first pay request on testnet. */
+/** The live sample: the owner's own GitHub claim, and a pay request whose payee is that verified address. */
 export const SAMPLE_HANDLE = "steven3002";
-export const SAMPLE_REQUEST = 1n;
+export const SAMPLE_REQUEST = 2n;
 
 /** Demo addresses for the problem strip: made up for illustration, never on chain. */
 const DEMO_KNOWN = "0x7a3f1e0944bd9c0e61f2aa380d57b2e41c6a9c21";

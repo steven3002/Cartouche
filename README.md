@@ -2,7 +2,7 @@
 
 **Prove who owns a QoreChain address with quantum-safe signatures, and share pay links nobody can forge.**
 
-> **Status:** built for the QoreChain *Build Before Q-Day* fest, on QoreChain testnet (`qorechain-diana`, EVM chain id 9800). The contracts, the web app and their tests are done; the testnet deployment, its addresses and the public link are added here as soon as the deployer account has test QOR.
+> **Status:** built for the QoreChain *Build Before Q-Day* fest, on QoreChain testnet (`qorechain-diana`, EVM chain id 9800). The contracts are deployed on testnet (addresses below), and the web app and their tests are done. The public link is added here once the app is hosted.
 
 ## Why
 
@@ -103,8 +103,19 @@ Import the repository in Vercel with **Root Directory** `apps/web` with the Vite
 
 | Contract | 0x address | qor1 address |
 |---|---|---|
-| `CartoucheRegistry` | pending | pending |
-| `PayRequests` | pending | pending |
+| `CartoucheRegistry` | `0xFF3a4c058E3358ACF9103F1a418A76cCD97a3CAc` | `qor1luaycpvwxdv2e7gs8udyrznkenvh509vkz85wt` |
+| `PayRequests` | `0xfb08182bAc1288773Fb7deAd62Df0Ce389244aa4` | `qor1lvyps2avz2y8w0ahm6kk9hcvuwyjgj4ymk3uq4` |
+
+Deployed on 1 December 2026 with Hardhat Ignition (record in `apps/contracts/ignition/deployments/chain-9800/`): `CartoucheRegistry` in transaction `0x3f9c0e7e1bcafc1e009cc6d523b268607e64392826429083ff38d24e50427350` (block 11,064,906) and `PayRequests` in `0x0cfd135ffc62c3c160dd82a64355b50cedf4dd12d0f493e1b498ddc0457e5ee0` (block 11,064,907).
+
+A first run with test accounts driven from Node (not QoreX), each signing with its own ML-DSA-87 key:
+
+| Step | Transaction | Gas used |
+|---|---|---|
+| Claim 1: GitHub `steven3002`, checked by `pqcVerify` on chain | `0x18a059327a2623a1d2125572496f657ac4f8ccacfca6dbe12c7e48f9fc3d5772` | 502,569 |
+| Claim 2: a domain claim, then revoked | `0x25d8b3869c69c75de38627bbc00a7f860373ec0b33124341c85e6da79977346a`, revoked in `0xc8fd2b5adb337bddd8025ae208eb8fd3f1eb9e4724f1869d1c2ec826ec1afbcb` | 468,367 and 30,027 |
+| Pay request 1: 0.25 QOR | `0x6d51bbcc8b4ce35f277cde35d7b62de6e76a1e2ae808450eb2e61ace0a2a7627` | 565,228 |
+| Its payment: native transfer with memo `cartouche:pay:1`, hybrid-signed (`PQCHybridSignature`, ML-DSA-87) | `701F18C869BA869AEBF3332FA6C33ACAB8D6618FB8947BCBF4B883D846A3BB4A` | |
 
 The explorer is https://explore.qore.network (switch it to Testnet).
 

@@ -4,9 +4,9 @@ import type { Address } from "viem";
 
 import { cartoucheRegistryAddress } from "../../chain/generated/contracts.js";
 import { AddressFull } from "../../ui/AddressFull.js";
+import { CartoucheCard, CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { Notice } from "../../ui/Notice.js";
 import { REFUSALS, refusalFor } from "../../ui/refusals.js";
-import { ClaimCard } from "./ClaimCard.js";
 import type { OnChainClaim } from "./claimState.js";
 import { handleKey, handleLabel, type HandleConflict } from "./handleConflict.js";
 import { claimsForHandle, loadClaims } from "./registryReads.js";
@@ -16,13 +16,15 @@ import { useClaimStates } from "./useClaimStates.js";
 export function ConflictNotice({ conflict }: { conflict: HandleConflict }) {
   return (
     <Notice kind="warn">
-      <strong>{REFUSALS.handleConflict(handleLabel(conflict.platform, conflict.handle))}</strong>
-      <p style={{ margin: "0.5rem 0 0" }}>Addresses with a live proof:</p>
-      {conflict.owners.map((owner) => (
-        <p key={owner} style={{ margin: "0.4rem 0" }}>
-          <AddressFull address={owner} />
-        </p>
-      ))}
+      <strong className="font-bold">{REFUSALS.handleConflict(handleLabel(conflict.platform, conflict.handle))}</strong>
+      <p className="mt-3 text-sm font-semibold">Addresses with a live proof:</p>
+      <ul className="mt-2 space-y-3">
+        {conflict.owners.map((owner) => (
+          <li key={owner} className="rounded-xl bg-card/70 px-3 py-2">
+            <AddressFull address={owner} />
+          </li>
+        ))}
+      </ul>
     </Notice>
   );
 }
@@ -36,8 +38,9 @@ function HandleGroup(props: {
   handle: string;
   shown: OnChainClaim[];
   onConflict: (key: string, conflict: HandleConflict | undefined) => void;
+  compact?: boolean;
 }) {
-  const { platform, handle, shown, onConflict } = props;
+  const { platform, handle, shown, onConflict, compact } = props;
   const registry = cartoucheRegistryAddress as Address;
   const all = useQuery({ queryKey: ["handle-claims", platform, handle], queryFn: () => claimsForHandle(platform, handle) });
   const claims = useMemo(() => {
@@ -55,23 +58,43 @@ function HandleGroup(props: {
   useEffect(() => onConflict(key, conflict), [onConflict, key, conflict]);
 
   const shownIds = new Set(shown.map((c) => c.id.toString()));
+  // A verified owner comes first; every other claimant is listed under its own heading, so an
+  // impersonation never looks like a tie.
+  const visible = claims.map((c, i) => ({ c, i })).filter(({ c }) => shownIds.has(c.id.toString()));
+  const verified = visible.filter(({ i }) => states[i]?.verified);
+  const others = visible.filter(({ i }) => !states[i]?.verified);
+  const card = ({ c, i }: { c: OnChainClaim; i: number }) => (
+    <CartoucheCard key={c.id.toString()} claim={c} state={states[i]} proof={proofs[i]} error={errors[i]} onRecheck={() => void recheck(i)} compact={compact} />
+  );
   return (
     <>
       {all.error ? <Notice kind="error">{refusalFor(all.error)}</Notice> : null}
       {conflict && <ConflictNotice conflict={conflict} />}
-      {!all.data
-        ? shown.map((c) => <ClaimCard key={c.id.toString()} claim={c} onRecheck={() => undefined} />)
-        : claims.map((c, i) =>
-            shownIds.has(c.id.toString()) ? (
-              <ClaimCard key={c.id.toString()} claim={c} state={states[i]} proof={proofs[i]} error={errors[i]} onRecheck={() => void recheck(i)} />
-            ) : null,
+      {!all.data ? (
+        shown.map((c) => <CartoucheCard key={c.id.toString()} claim={c} compact={compact} />)
+      ) : (
+        <>
+          {verified.map(card)}
+          {verified.length > 0 && others.length > 0 && (
+            <h3 className="mt-8 text-base font-bold text-ink">Other addresses that claim {handleLabel(platform, handle)}</h3>
           )}
+          {others.map(card)}
+        </>
+      )}
     </>
   );
 }
 
 /** Loads the claims with these ids and shows each one's settled state, grouped by handle. */
-export function ClaimsView({ ids, onConflicts }: { ids: readonly bigint[]; onConflicts?: (conflicts: HandleConflict[]) => void }) {
+export function ClaimsView({
+  ids,
+  onConflicts,
+  compact,
+}: {
+  ids: readonly bigint[];
+  onConflicts?: (conflicts: HandleConflict[]) => void;
+  compact?: boolean;
+}) {
   const claims = useQuery({ queryKey: ["claims", ids.map(String).join(",")], queryFn: () => loadClaims(ids) });
   const found = useMemo(() => new Map<string, HandleConflict | undefined>(), []);
   const report = useMemo(
@@ -92,13 +115,18 @@ export function ClaimsView({ ids, onConflicts }: { ids: readonly bigint[]; onCon
     return [...map.values()];
   }, [claims.data]);
 
-  if (claims.isLoading) return <p>Reading the registry…</p>;
+  if (claims.isLoading) return <CartoucheSkeleton />;
   if (claims.error) return <Notice kind="error">{refusalFor(claims.error)}</Notice>;
-  if (!groups.length) return <Notice kind="info">No claims found.</Notice>;
+  if (!groups.length)
+    return (
+      <Notice kind="info">
+        <strong className="font-bold">No claims found.</strong> That doesn't make it unsafe: nobody has proved who controls it here.
+      </Notice>
+    );
   return (
     <>
       {groups.map((g) => (
-        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} />
+        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} compact={compact} />
       ))}
     </>
   );

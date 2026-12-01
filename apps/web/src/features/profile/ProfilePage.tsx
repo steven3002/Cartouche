@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 
 import { Notice } from "../../ui/Notice.js";
 import { refusalFor } from "../../ui/refusals.js";
-import { ClaimsView, claimIdsFor } from "../check/CheckPage.js";
+import { ClaimsView } from "../check/ClaimsView.js";
+import { claimIdsFor } from "../check/registryReads.js";
 
 /** The public page at /@handle: every claim made for that GitHub username or domain, checked now. */
 export function ProfilePage({ handle }: { handle: string }) {

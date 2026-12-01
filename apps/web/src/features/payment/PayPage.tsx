@@ -10,7 +10,9 @@ import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
 import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
 import { config } from "../../wagmi.js";
-import { ClaimsView, claimIdsFor } from "../check/CheckPage.js";
+import { ClaimsView, ConflictNotice } from "../check/ClaimsView.js";
+import type { HandleConflict } from "../check/handleConflict.js";
+import { claimIdsFor } from "../check/registryReads.js";
 import { knownAddresses, rememberAddress } from "../lookalike/history.js";
 import { LookalikeGate } from "../lookalike/LookalikeGate.js";
 import { formatQor } from "../pay-request/requestText.js";
@@ -43,6 +45,8 @@ export function PayPage() {
   });
   const ids = useQuery({ queryKey: ["ids", payee], queryFn: () => claimIdsFor(payee as string), enabled: payee !== undefined });
   const [again, setAgain] = useState(false);
+  const [conflicts, setConflicts] = useState<HandleConflict[]>([]);
+  const [conflictChecked, setConflictChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState<string>();
@@ -85,7 +89,7 @@ export function PayPage() {
       </p>
 
       <h2>Who is the payee?</h2>
-      {ids.data ? <ClaimsView ids={ids.data} /> : <p>Reading the payee's identity claims…</p>}
+      {ids.data ? <ClaimsView ids={ids.data} onConflicts={setConflicts} /> : <p>Reading the payee's identity claims…</p>}
 
       <h2>Pay</h2>
       {paid && payments.data && (
@@ -102,13 +106,22 @@ export function PayPage() {
         <Notice kind="error">{REFUSALS.requestExpired}</Notice>
       ) : (
         <LookalikeGate address={payee} known={known}>
+          {conflicts.map((c) => (
+            <ConflictNotice key={`${c.platform}:${c.handle}`} conflict={c} />
+          ))}
+          {conflicts.length > 0 && (
+            <label style={{ display: "block", margin: "0.75rem 0" }}>
+              <input type="checkbox" checked={conflictChecked} onChange={(e) => setConflictChecked(e.target.checked)} /> I have confirmed
+              with the person that this is their address.
+            </label>
+          )}
           {paid && (
             <label style={{ display: "block", margin: "0.75rem 0" }}>
               <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} /> This request is already paid.
               I want to pay it again.
             </label>
           )}
-          <button type="button" disabled={busy || (paid && !again)} onClick={pay}>
+          <button type="button" disabled={busy || (paid && !again) || (conflicts.length > 0 && !conflictChecked)} onClick={pay}>
             {busy ? "Waiting for QoreX…" : `Pay ${formatQor(r.amountUqor)} with QoreX`}
           </button>
           <p style={{ color: "#475467", fontSize: "0.9rem" }}>

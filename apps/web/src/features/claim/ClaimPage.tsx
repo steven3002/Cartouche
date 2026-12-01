@@ -145,7 +145,7 @@ export function ClaimPage() {
               </button>
               <p>
                 2. Paste the gist's link here:{" "}
-                <input value={gistInput} onChange={(e) => setGistInput(e.target.value)} placeholder="https://gist.github.com/…" size={50} />
+                <input value={gistInput} onChange={(e) => setGistInput(e.target.value)} placeholder="https://gist.github.com/…" style={{ width: "100%", maxWidth: "32rem", boxSizing: "border-box" }} />
               </p>
             </>
           ) : (

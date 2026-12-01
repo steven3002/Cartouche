@@ -2,7 +2,7 @@
 // on QoreChain testnet (chain 9800). Run `pnpm --filter contracts export:abi` instead of editing it.
 import type { Address } from "viem";
 
-export const cartoucheRegistryAddress: Address | null = null;
+export const cartoucheRegistryAddress: Address | null = "0xFF3a4c058E3358ACF9103F1a418A76cCD97a3CAc";
 
 export const cartoucheRegistryAbi = [
   {
@@ -601,7 +601,7 @@ export const cartoucheRegistryAbi = [
   }
 ] as const;
 
-export const payRequestsAddress: Address | null = null;
+export const payRequestsAddress: Address | null = "0xfb08182bAc1288773Fb7deAd62Df0Ce389244aa4";
 
 export const payRequestsAbi = [
   {

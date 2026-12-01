@@ -14,3 +14,6 @@ typechain-types/
 *.log
 .DS_Store
 Thumbs.db
+
+# Ignition deployment records are kept in full
+!apps/contracts/ignition/deployments/**/artifacts/

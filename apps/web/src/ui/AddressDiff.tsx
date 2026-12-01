@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { diffGroups, PREFIX_CHARS, SUFFIX_CHARS } from "../features/lookalike/match.js";
+import { diffGroups, sharedEnds } from "../features/lookalike/match.js";
 
 function Chars({ text, differing, strong }: { text: string; differing: number[]; strong: boolean }) {
   return (
@@ -43,6 +43,7 @@ export function AddressDiff({
   const groups = diffGroups(known, candidate);
   const differing = groups.filter((g) => g.differing.length > 0);
   const chars = groups.reduce((n, g) => n + g.differing.length, 0);
+  const ends = sharedEnds(known, candidate);
   return (
     <div>
       {!onTap && (
@@ -112,7 +113,7 @@ export function AddressDiff({
         <strong className="font-bold">
           {differing.length} of 10 groups differ ({chars} of 40 characters).
         </strong>{" "}
-        The first {PREFIX_CHARS} and last {SUFFIX_CHARS} characters were copied: that is all most wallets show.
+        {ends.first + ends.last > 0 && `The first ${ends.first} and last ${ends.last} characters match: that is all most wallets show.`}
       </p>
     </div>
   );

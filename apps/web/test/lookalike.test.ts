@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { groupBech32, groupHex } from "../src/ui/AddressFull.js";
 import { knownAddresses, normalizeAddress, rememberAddress, rememberVerified, type HistoryStore } from "../src/features/lookalike/history.js";
-import { differingIndexes, findLookalikes, isLookalike } from "../src/features/lookalike/match.js";
+import { differingIndexes, findLookalikes, isLookalike, sharedEnds } from "../src/features/lookalike/match.js";
 
 const ALICE = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 // Same first 3 (709) and last 4 (79c8) hex characters, different middle: a hand-made look-alike.
@@ -14,6 +14,18 @@ function memoryStore(): HistoryStore {
   const map = new Map<string, string>();
   return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v) };
 }
+
+describe("shared ends, as the comparison reports them", () => {
+  it("counts the characters two addresses really share at each end, ignoring case", () => {
+    expect(sharedEnds(ALICE, FAKE)).toEqual({ first: 3, last: 4 });
+    expect(sharedEnds("0x7a3f1e0944bd9c0e61f2aa380d57b2e41c6a9c21", "0x7A3FD8C207AAF9133B6DE4C059A17F22C0D89C21")).toEqual({ first: 4, last: 4 });
+  });
+
+  it("reports nothing shared for unrelated addresses, and never counts a character twice", () => {
+    expect(sharedEnds(ALICE, UNRELATED)).toEqual({ first: 0, last: 0 });
+    expect(sharedEnds(ALICE, ALICE)).toEqual({ first: 40, last: 0 });
+  });
+});
 
 describe("the first-3 and last-4 rule", () => {
   it("flags a different address that shares the first 3 and last 4 hex characters", () => {

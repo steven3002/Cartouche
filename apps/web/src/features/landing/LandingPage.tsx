@@ -155,8 +155,9 @@ export function LandingPage() {
               One look-alike address cost <em className="italic text-lime">$50 million.</em>
             </h2>
             <p className="mt-5 max-w-lg text-[16px] leading-7 text-muted-dark">
-              Carnegie Mellon's CyLab counted about 270 million address-poisoning attempts against 17 million victims, and its tool later caught a single $50
-              million attack. Attackers make an address that shares the first and last characters of one you use, because that is all most wallets show.
+              Carnegie Mellon's CyLab counted about 270 million address-poisoning attempts against 17 million victims, and its live tracker recorded one
+              successful $50 million attack on 19 December 2025. Attackers make an address that shares the first and last characters of one you use,
+              because that is all most wallets show.
             </p>
             <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <a className="font-semibold text-white underline underline-offset-4" href={CYLAB} target="_blank" rel="noreferrer">
@@ -189,15 +190,16 @@ export function LandingPage() {
       <Section id="how-title" eyebrow="How it works" title="Three steps, each checked by the chain." className="pt-20">
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
           <Step n={1} title="Claim" icon={<KeyRound className="h-6 w-6" />}>
-            Sign “github.com/you controls 0x…” in QoreX with your post-quantum key and publish it in a gist or a DNS record. The contract verifies the
-            signature and stores the claim.
+            In QoreX, sign a short statement that your GitHub account or domain controls your address, with your post-quantum key, and publish it in a
+            gist or a DNS record. The contract verifies the signature and stores the claim.
           </Step>
           <Step n={2} title="Check" icon={<ScanSearch className="h-6 w-6" />}>
             Anyone pastes an address or a name. Every proof is checked again, now: the gist or DNS record, the key, the expiry. Only a claim that passes all
             five is enclosed in a cartouche.
           </Step>
           <Step n={3} title="Pay" icon={<ReceiptText className="h-6 w-6" />}>
-            Your pay link holds only a number. The amount, note and payee come from the chain, and an address that imitates one you know is blocked.
+            Your pay link holds only a number. The amount, note and payee come from the chain, and an address that imitates one you know is held back
+            until you confirm you've checked every character.
           </Step>
         </ol>
       </Section>
@@ -241,7 +243,7 @@ export function LandingPage() {
           </div>
           <dl className={`${ui.card} divide-y divide-line`}>
             {[
-              ["Signature", "ML-DSA-87, 4,627 bytes, verified and stored on chain"],
+              ["Signature", "ML-DSA-87, 4,627 bytes, checked on chain each time a claim or pay request is published"],
               ["Checked by", "the pqcVerify precompile, against the key pqcKeyStatus reports"],
               ["Key must be", "registered and possession-proven"],
               ["Replay", "chain id, contract, nonce and expiry are all signed"],

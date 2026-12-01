@@ -37,7 +37,7 @@ function HeroCard() {
   if (!cartoucheRegistryAddress) return <Notice kind="info">Demo data: the contracts are not deployed on this network yet.</Notice>;
   if (ids.error) return <Notice kind="error">{refusalFor(ids.error)}</Notice>;
   if (!ids.data) return <CartoucheSkeleton />;
-  return <ClaimsView ids={ids.data} compact verifiedOnly />;
+  return <ClaimsView ids={ids.data} hero verifiedOnly />;
 }
 
 function Section({ id, eyebrow, title, children, className = "" }: { id: string; eyebrow: string; title: ReactNode; children: ReactNode; className?: string }) {
@@ -140,7 +140,7 @@ export function LandingPage() {
           />
           <p className="mb-1 flex items-center gap-2 text-[13px] font-semibold text-ink">
             <span className="h-2 w-2 rounded-full bg-lime-deep" aria-hidden="true" />
-            {deployed ? `Live on QoreChain testnet: /@${SAMPLE_HANDLE}, checked as you load this page` : "Demo data, not on chain"}
+            {deployed ? "Live on QoreChain testnet, checked as you load this page" : "Demo data, not on chain"}
           </p>
           <HeroCard />
         </div>
@@ -206,12 +206,9 @@ export function LandingPage() {
 
       <Section id="try-title" eyebrow="Try it in two minutes" title="No wallet needed to look." className="pt-20">
         <ul className="mt-10 grid gap-4 md:grid-cols-3">
-          <TryCard to={`/@${SAMPLE_HANDLE}`} title="A verified profile" label="Open profile" live={deployed}>
+          <TryCard to={`/@${SAMPLE_HANDLE}`} title="A verified profile" label="Open a verified profile" live={deployed}>
             {deployed ? (
-              <>
-                <span className="mono text-ink">/@{SAMPLE_HANDLE}</span>
-                <span className="block">Five checks, run again as the page loads, with a link to the proof.</span>
-              </>
+              "A real claim on testnet: its five checks run again as the page loads, with a link to the proof."
             ) : (
               "Available once the contracts are deployed."
             )}

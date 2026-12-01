@@ -60,7 +60,9 @@ function evidenceOf(claim: OnChainClaim) {
 /**
  * The Cartouche card: the name enclosed in a cartouche only when all five checks pass, the verdict
  * in words, the full address, and the five checks in the order `claimState()` runs them. `compact`
- * folds the checks behind a button; `demo` labels sample data that was not read from the chain.
+ * folds the checks behind a button; `hero` is the landing-page sample: compact, and the name is shown
+ * only in the seal (the claim sentence is kept for screen readers); `demo` labels sample data that was
+ * not read from the chain.
  */
 export function CartoucheCard(props: {
   claim: OnChainClaim;
@@ -69,9 +71,11 @@ export function CartoucheCard(props: {
   error?: unknown;
   onRecheck?: () => void;
   compact?: boolean;
+  hero?: boolean;
   demo?: boolean;
 }) {
-  const { claim, state, proof, error, onRecheck, compact = false, demo = false } = props;
+  const { claim, state, proof, error, onRecheck, hero = false, demo = false } = props;
+  const compact = hero || (props.compact ?? false);
   const { address } = useAccount();
   const queryClient = useQueryClient();
   const headingId = useId();
@@ -122,11 +126,11 @@ export function CartoucheCard(props: {
         {subject}: {verdict.word}
       </p>
 
-      <h3 id={headingId} className="mt-4 text-[17px] font-semibold leading-6 text-ink">
+      <h3 id={headingId} className={hero ? "sr-only" : "mt-4 text-[17px] font-semibold leading-6 text-ink"}>
         <span className="mono">{subject}</span> {state?.verified ? "controls this address" : "claims this address"}
         <span className="sr-only">: {verdict.word}</span>
       </h3>
-      <div className="mt-2">
+      <div className={hero ? "mt-4" : "mt-2"}>
         <AddressFull address={claim.owner} copy={!compact} />
       </div>
 
@@ -160,10 +164,16 @@ export function CartoucheCard(props: {
       </div>
 
       <p className="mt-4 text-sm leading-5 text-muted">
-        Proves control of <span className="mono">{subject}</span>, not that they're honest.
+        {hero ? (
+          "Proves control of the account, not that they're honest."
+        ) : (
+          <>
+            Proves control of <span className="mono">{subject}</span>, not that they're honest.
+          </>
+        )}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm text-muted">
+      <div className={`${hero ? "hidden" : "flex"} mt-4 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm text-muted`}>
         <span>
           Claim #{claim.id.toString()}
           {cartoucheRegistryAddress && !demo && (

@@ -3,8 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { CartoucheSkeleton } from "../../ui/CartoucheCard.js";
-import { Notice } from "../../ui/Notice.js";
-import { refusalFor } from "../../ui/refusals.js";
+import { LoadError } from "../../ui/StatePanel.js";
 import { ui } from "../../ui/styles.js";
 import { ClaimsView } from "./ClaimsView.js";
 import { LookupForm } from "./LookupForm.js";
@@ -31,11 +30,11 @@ export function CheckPage() {
         <div className="mt-8" aria-live="polite">
           <p className="text-sm font-semibold text-muted">
             Results for <span className="mono text-ink">“{query}”</span>
-            {ids.data && ` · ${ids.data.length} ${ids.data.length === 1 ? "claim" : "claims"}`}
+            {ids.data && !ids.error && ` · ${ids.data.length} ${ids.data.length === 1 ? "claim" : "claims"}`}
           </p>
           {ids.isLoading && <CartoucheSkeleton />}
-          {ids.error && <Notice kind="error">{refusalFor(ids.error)}</Notice>}
-          {ids.data && <ClaimsView ids={ids.data} />}
+          {/* An error replaces any earlier result, so old results are never shown as current. */}
+          {ids.error ? <LoadError error={ids.error} what="these results" onRetry={() => ids.refetch()} compact /> : ids.data && <ClaimsView ids={ids.data} />}
         </div>
       )}
 

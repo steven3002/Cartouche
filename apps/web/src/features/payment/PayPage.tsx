@@ -11,7 +11,9 @@ import { EVM_CHAIN_ID, explorerAddressUrl, explorerTxUrl } from "../../chain/res
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { Notice } from "../../ui/Notice.js";
-import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { actionErrorText } from "../../ui/loadError.js";
+import { Refusal, REFUSALS } from "../../ui/refusals.js";
+import { LoadError } from "../../ui/StatePanel.js";
 import { ui } from "../../ui/styles.js";
 import { Stamp, Ticket } from "../../ui/Ticket.js";
 import { config } from "../../wagmi.js";
@@ -21,6 +23,7 @@ import { claimIdsFor } from "../check/registryReads.js";
 import { knownAddresses, normalizeAddress, rememberAddress } from "../lookalike/history.js";
 import { LookalikeGate } from "../lookalike/LookalikeGate.js";
 import { formatQor, paymentMemo } from "../pay-request/requestText.js";
+import { MalformedPayLink, PayRequestError } from "./PayRequestStates.js";
 import { usePaymentStatus } from "./usePaymentStatus.js";
 import { sendPayment } from "./sendPayment.js";
 
@@ -73,13 +76,14 @@ export function PayPage() {
   if (id === undefined)
     return (
       <Shell>
-        <Notice kind="error">{REFUSALS.requestMissing}</Notice>
+        <MalformedPayLink raw={idParam} />
       </Shell>
     );
+  // An error wins over data read earlier: old terms are never shown as current.
   if (request.error)
     return (
       <Shell>
-        <Notice kind="error">{refusalFor(request.error)}</Notice>
+        <PayRequestError raw={idParam} error={request.error} onRetry={() => request.refetch()} />
       </Shell>
     );
   if (!request.data || !payee)
@@ -109,7 +113,7 @@ export function PayPage() {
       setSent(result.txHash);
       await payStatus.refetch();
     } catch (e) {
-      setError(refusalFor(e));
+      setError(actionErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -130,7 +134,13 @@ export function PayPage() {
         </p>
       )}
       {/* Kept mounted while hidden, so a handle with several owners is still found and reported. */}
-      <div hidden={blocked}>{ids.data ? <ClaimsView ids={ids.data} onConflicts={setConflicts} compact /> : <CartoucheSkeleton label="Reading the payee's identity…" />}</div>
+      <div hidden={blocked}>{ids.error ? (
+          <LoadError error={ids.error} what="the payee's identity" onRetry={() => ids.refetch()} compact />
+        ) : ids.data ? (
+          <ClaimsView ids={ids.data} onConflicts={setConflicts} compact />
+        ) : (
+          <CartoucheSkeleton label="Reading the payee's identity…" />
+        )}</div>
     </>
   );
 

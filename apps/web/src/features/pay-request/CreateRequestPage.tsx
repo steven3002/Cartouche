@@ -13,7 +13,8 @@ import { WalletButton } from "../../app/WalletButton.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CopyButton } from "../../ui/CopyButton.js";
 import { Notice } from "../../ui/Notice.js";
-import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { actionErrorText } from "../../ui/loadError.js";
+import { Refusal, REFUSALS } from "../../ui/refusals.js";
 import { ui } from "../../ui/styles.js";
 import { formatDateTime, Ticket } from "../../ui/Ticket.js";
 import { config } from "../../wagmi.js";
@@ -87,7 +88,7 @@ export function CreateRequestPage() {
       const result = await createRequest(fields);
       setCreated({ ...result, amountUqor: fields.amountUqor, note: fields.note, expiry: fields.expiry });
     } catch (e) {
-      setError(refusalFor(e));
+      setError(actionErrorText(e));
     } finally {
       setBusy(false);
     }

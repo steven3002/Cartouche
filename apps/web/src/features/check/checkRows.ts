@@ -1,4 +1,4 @@
-import { refusalFor } from "../../ui/refusals.js";
+import { describeError } from "../../ui/loadError.js";
 import { PLATFORM_GITHUB } from "../claim/claimText.js";
 import type { ClaimState, OnChainClaim, ProofResult } from "./claimState.js";
 
@@ -86,7 +86,14 @@ export function checkRows(claim: OnChainClaim, state: ClaimState | undefined, pr
   };
 
   // The claim itself has loaded, so its signature passed pqcVerify when it was stored.
-  if (!state) return ORDER.map((key, i) => ({ key, status: i === 0 ? "pass" : "pending", label: i === 0 ? passLabels.signed : pendingLabel(key, where) }));
+  if (!state)
+    return ORDER.map((key, i) =>
+      i === 0
+        ? { key, status: "pass", label: passLabels.signed }
+        : error
+          ? { key, status: "unknown", label: `${SHORT[key]}: couldn't check right now` }
+          : { key, status: "pending", label: pendingLabel(key, where) },
+    );
 
   const stop = failedAt(state.status);
   return ORDER.map((key, i): CheckRow => {
@@ -106,14 +113,21 @@ function pendingLabel(key: CheckRow["key"], where: string): string {
   return key === "proof" ? `Checking the ${where}…` : "Reading the registry…";
 }
 
+/** Why a check couldn't run, in plain words: never a raw message, never a verdict on the claim. */
+function couldNotCheck(error: unknown): string {
+  const d = describeError(error);
+  return d.kind === "unavailable" ? "The check couldn't reach the network just now, so this claim isn't judged either way. Try again in a minute." : d.text;
+}
+
 export function verdictOf(state: ClaimState | undefined, error?: unknown): Verdict {
+  if (!state && error) return { band: "neutral", word: "Couldn't check right now", reason: couldNotCheck(error), icon: "offline" };
   if (!state) return { band: "neutral", word: "Reading the registry…", icon: "checking" };
   switch (state.status) {
     case "verified":
       return { band: "verified", word: state.message, icon: "verified" };
     case "checking":
       return error
-        ? { band: "neutral", word: "Couldn't check right now", reason: refusalFor(error), icon: "offline" }
+        ? { band: "neutral", word: "Couldn't check right now", reason: couldNotCheck(error), icon: "offline" }
         : { band: "neutral", word: "Checking the proof…", icon: "checking" };
     case "key-changed":
     case "expired":

@@ -14,7 +14,8 @@ import { revokeClaim } from "../features/claim/publishClaim.js";
 import { AddressFull } from "./AddressFull.js";
 import { CheckList, CheckTrack } from "./CheckTrack.js";
 import { Notice } from "./Notice.js";
-import { REFUSALS, refusalFor } from "./refusals.js";
+import { actionErrorText } from "./loadError.js";
+import { REFUSALS } from "./refusals.js";
 import { Seal, type SealKind } from "./Seal.js";
 import { ui } from "./styles.js";
 
@@ -102,7 +103,7 @@ export function CartoucheCard(props: {
       setConfirming(false);
       await queryClient.invalidateQueries();
     } catch (e) {
-      setMessage({ kind: "error", text: refusalFor(e) });
+      setMessage({ kind: "error", text: actionErrorText(e) });
     } finally {
       setRevoking(false);
     }

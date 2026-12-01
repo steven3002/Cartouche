@@ -4,15 +4,31 @@ import { Link } from "react-router-dom";
 
 import { CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { CopyButton } from "../../ui/CopyButton.js";
-import { Notice } from "../../ui/Notice.js";
-import { refusalFor } from "../../ui/refusals.js";
+import { REFUSALS } from "../../ui/refusals.js";
+import { LoadError, NotFoundPanel } from "../../ui/StatePanel.js";
 import { ui } from "../../ui/styles.js";
 import { ClaimsView } from "../check/ClaimsView.js";
 import { claimIdsFor } from "../check/registryReads.js";
 
+/** `/@<something that can't be a handle>`: not a profile, and nothing was read from the chain. */
+export function ProfileNotFound({ handle }: { handle: string }) {
+  return (
+    <section className={ui.page}>
+      <NotFoundPanel title="That isn't a profile.">
+        <p className="[overflow-wrap:anywhere]">
+          Profiles are GitHub usernames or domains, like /@alice or /@example.com, and “{handle.length > 40 ? `${handle.slice(0, 40)}…` : handle}” can't be
+          one: they use only letters, digits, dots and hyphens.
+        </p>
+      </NotFoundPanel>
+    </section>
+  );
+}
+
 /** The public page at /@handle: every claim made for that GitHub username or domain, checked now. */
 export function ProfilePage({ handle }: { handle: string }) {
   const ids = useQuery({ queryKey: ["ids", handle], queryFn: () => claimIdsFor(handle) });
+  // A handle that can't be a GitHub username or domain is not a profile; a valid one with no claims is just empty.
+  if (ids.error instanceof Error && ids.error.message === REFUSALS.badHandle) return <ProfileNotFound handle={handle} />;
   return (
     <section className={ui.page} aria-labelledby="profile-title">
       <p className={ui.eyebrow}>Public profile · QoreChain testnet</p>
@@ -26,8 +42,7 @@ export function ProfilePage({ handle }: { handle: string }) {
 
       <div className="mt-4">
         {ids.isLoading && <CartoucheSkeleton />}
-        {ids.error && <Notice kind="error">{refusalFor(ids.error)}</Notice>}
-        {ids.data && <ClaimsView ids={ids.data} />}
+        {ids.error ? <LoadError error={ids.error} what={`@${handle}'s claims`} onRetry={() => ids.refetch()} compact /> : ids.data && <ClaimsView ids={ids.data} />}
       </div>
 
       <details className={`${ui.card} group mt-8 p-5`}>

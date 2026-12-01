@@ -82,3 +82,13 @@ describe("checkedAgo", () => {
     expect(checkedAgo(0, 2 * 3_600_000)).toBe("2 h ago");
   });
 });
+
+describe("a claim whose reads failed", () => {
+  it("says it couldn't be checked, in plain words, instead of loading for ever", () => {
+    const failed = new TypeError("Failed to fetch");
+    const v = verdictOf(undefined, failed);
+    expect(v).toMatchObject({ band: "neutral", word: "Couldn't check right now", icon: "offline" });
+    expect(v.reason).not.toContain("Failed to fetch");
+    expect(checkRows(claim, undefined, undefined, failed).map((r) => r.status)).toEqual(["pass", "unknown", "unknown", "unknown", "unknown"]);
+  });
+});

@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
 
 import { CheckPage } from "../features/check/CheckPage.js";
 import { ClaimPage } from "../features/claim/ClaimPage.js";
@@ -7,26 +8,18 @@ import { LandingPage } from "../features/landing/LandingPage.js";
 import { CreateRequestPage } from "../features/pay-request/CreateRequestPage.js";
 import { PayPage } from "../features/payment/PayPage.js";
 import { ProfilePage } from "../features/profile/ProfilePage.js";
-import { LookupForm } from "../features/check/LookupForm.js";
-import { LogoMark } from "../ui/Logo.js";
+import { CrashPanel } from "../ui/StatePanel.js";
 import { ui } from "../ui/styles.js";
+import { ErrorBoundary } from "./ErrorBoundary.js";
 import { Layout } from "./Layout.js";
+import { NotFound } from "./NotFound.js";
 
-function NotFound() {
-  const navigate = useNavigate();
-  return (
-    <section className={ui.page} aria-labelledby="notfound-title">
-      <LogoMark size={64} className="text-ink" />
-      <h1 id="notfound-title" className={`${ui.h1} mt-6`}>
-        This page doesn't exist.
-      </h1>
-      <p className="mt-3 text-[17px] leading-7 text-ink/85">This page does not exist. Profiles look like /@username.</p>
-      <div className="mt-6">
-        <LookupForm onSubmit={(q) => navigate(q ? `/check?q=${encodeURIComponent(q)}` : "/check")} />
-      </div>
-    </section>
-  );
-}
+/**
+ * Every page state in one place, for the owner to look at in development only. Vite replaces
+ * `import.meta.env.DEV` with false in a production build, so this import and its route are dropped.
+ */
+const StatesPage = import.meta.env.DEV ? lazy(() => import("../features/dev/StatesPage.js").then((m) => ({ default: m.StatesPage }))) : null;
+
 
 /** React Router matches a whole path segment only, so `/@alice` arrives here as the segment `@alice`. */
 function ProfileRoute() {
@@ -36,6 +29,13 @@ function ProfileRoute() {
 
 export function App() {
   return (
+    <ErrorBoundary
+      fallback={
+        <main className="mx-auto w-full max-w-app px-4 py-16 sm:px-6">
+          <CrashPanel />
+        </main>
+      }
+    >
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -45,10 +45,21 @@ export function App() {
           <Route path="request" element={<CreateRequestPage />} />
           <Route path="pay/:id" element={<PayPage />} />
           <Route path="demo" element={<DemoPage />} />
+          {StatesPage && (
+            <Route
+              path="dev/states"
+              element={
+                <Suspense fallback={null}>
+                  <StatesPage />
+                </Suspense>
+              }
+            />
+          )}
           <Route path=":profile" element={<ProfileRoute />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }

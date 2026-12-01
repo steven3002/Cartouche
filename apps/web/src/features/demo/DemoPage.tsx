@@ -7,7 +7,7 @@ import type { Address } from "viem";
 import { cartoucheRegistryAddress } from "../../chain/generated/contracts.js";
 import { CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { Notice } from "../../ui/Notice.js";
-import { refusalFor } from "../../ui/refusals.js";
+import { describeError } from "../../ui/loadError.js";
 import { ui } from "../../ui/styles.js";
 import { claimsForHandle } from "../check/registryReads.js";
 import { useClaimStates } from "../check/useClaimStates.js";
@@ -60,7 +60,7 @@ export function DemoPage() {
             ? "No verified address could be read just now, so the known address is a fixed demo address."
             : "Reading a verified address from the registry…"}
       </p>
-      {claims.error ? <Notice kind="info">{refusalFor(claims.error)}</Notice> : null}
+      {claims.error ? <Notice kind="info">{describeError(claims.error).text} The demo works without it.</Notice> : null}
 
       <div className="mt-8">
         {!real || !fake ? (

@@ -8,8 +8,11 @@ import { cartoucheRegistryAddress, payRequestsAddress } from "../chain/generated
 import { EVM_CHAIN_ID, explorerAddressUrl } from "../chain/rest.js";
 import { LogoMark } from "../ui/Logo.js";
 import { Notice } from "../ui/Notice.js";
+import { OfflineBanner } from "../ui/OfflineBanner.js";
+import { CrashPanel } from "../ui/StatePanel.js";
 import { shellNotice } from "../ui/shellNotice.js";
 import { TestnetChip } from "../ui/TestnetChip.js";
+import { ErrorBoundary } from "./ErrorBoundary.js";
 import { WalletButton } from "./WalletButton.js";
 
 export const SOURCE_URL = "https://github.com/steven3002/Cartouche";
@@ -88,6 +91,7 @@ export function Layout() {
         )}
       </header>
 
+      <OfflineBanner />
       {notice && (
         <div className="mx-auto w-full max-w-app px-4 pt-3 sm:px-6">
           <Notice kind={notice.kind}>{notice.text}</Notice>
@@ -95,7 +99,17 @@ export function Layout() {
       )}
 
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* A crash while drawing a page keeps the header and footer; moving to another page clears it. */}
+        <ErrorBoundary
+          resetKey={pathname}
+          fallback={
+            <section className={`mx-auto w-full max-w-app px-4 pb-16 pt-8 sm:px-6`}>
+              <CrashPanel />
+            </section>
+          }
+        >
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <footer className="on-dark mx-3 mb-3 mt-16 rounded-panel bg-ink px-6 py-10 text-white sm:mx-4 sm:px-10">

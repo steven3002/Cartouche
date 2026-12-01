@@ -10,7 +10,7 @@ import { AddressDiff } from "../../ui/AddressDiff.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { Notice } from "../../ui/Notice.js";
-import { refusalFor } from "../../ui/refusals.js";
+import { LoadError } from "../../ui/StatePanel.js";
 import { ui } from "../../ui/styles.js";
 import { DemoChip } from "../../ui/TestnetChip.js";
 import { SOURCE_URL } from "../../app/Layout.js";
@@ -35,7 +35,7 @@ const QOREX_ISSUE = "https://github.com/qorechain/qorex-integrations/issues/1";
 function HeroCard() {
   const ids = useQuery({ queryKey: ["ids", SAMPLE_HANDLE], queryFn: () => claimIdsFor(SAMPLE_HANDLE), enabled: Boolean(cartoucheRegistryAddress) });
   if (!cartoucheRegistryAddress) return <Notice kind="info">Demo data: the contracts are not deployed on this network yet.</Notice>;
-  if (ids.error) return <Notice kind="error">{refusalFor(ids.error)}</Notice>;
+  if (ids.error) return <LoadError error={ids.error} what="the live sample profile" onRetry={() => ids.refetch()} compact />;
   if (!ids.data) return <CartoucheSkeleton />;
   return <ClaimsView ids={ids.data} hero verifiedOnly />;
 }

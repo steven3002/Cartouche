@@ -6,7 +6,8 @@ import { cartoucheRegistryAddress } from "../../chain/generated/contracts.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CartoucheCard, CartoucheSkeleton } from "../../ui/CartoucheCard.js";
 import { Notice } from "../../ui/Notice.js";
-import { REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { REFUSALS } from "../../ui/refusals.js";
+import { LoadError } from "../../ui/StatePanel.js";
 import type { OnChainClaim } from "./claimState.js";
 import { handleKey, handleLabel, type HandleConflict } from "./handleConflict.js";
 import { claimsForHandle, loadClaims } from "./registryReads.js";
@@ -70,9 +71,11 @@ function HandleGroup(props: {
   );
   return (
     <>
-      {all.error ? <Notice kind="error">{refusalFor(all.error)}</Notice> : null}
       {conflict && <ConflictNotice conflict={conflict} />}
-      {!all.data ? (
+      {all.error ? (
+        // Without every claim for this handle, a second owner can't be ruled out: show nothing as settled.
+        <LoadError error={all.error} what={`the claims for ${handleLabel(platform, handle)}`} onRetry={() => all.refetch()} compact />
+      ) : !all.data ? (
         shown.map((c) => <CartoucheCard key={c.id.toString()} claim={c} compact={compact} hero={hero} />)
       ) : (
         <>
@@ -124,7 +127,7 @@ export function ClaimsView({
   }, [claims.data]);
 
   if (claims.isLoading) return <CartoucheSkeleton />;
-  if (claims.error) return <Notice kind="error">{refusalFor(claims.error)}</Notice>;
+  if (claims.error) return <LoadError error={claims.error} what="these claims" onRetry={() => claims.refetch()} compact />;
   if (!groups.length)
     return (
       <Notice kind="info">

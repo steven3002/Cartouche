@@ -9,7 +9,8 @@ import { explorerTxUrl } from "../../chain/rest.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CopyButton } from "../../ui/CopyButton.js";
 import { Notice } from "../../ui/Notice.js";
-import { Refusal, REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { actionErrorText } from "../../ui/loadError.js";
+import { Refusal, REFUSALS } from "../../ui/refusals.js";
 import { StepTracker } from "../../ui/StepTracker.js";
 import { ui } from "../../ui/styles.js";
 import { ClaimsView } from "../check/ClaimsView.js";
@@ -99,7 +100,7 @@ export function ClaimPage() {
     try {
       await action();
     } catch (e) {
-      setError(refusalFor(e));
+      setError(actionErrorText(e));
     } finally {
       setBusy(false);
     }

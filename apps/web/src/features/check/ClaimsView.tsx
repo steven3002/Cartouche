@@ -39,8 +39,9 @@ function HandleGroup(props: {
   shown: OnChainClaim[];
   onConflict: (key: string, conflict: HandleConflict | undefined) => void;
   compact?: boolean;
+  verifiedOnly?: boolean;
 }) {
-  const { platform, handle, shown, onConflict, compact } = props;
+  const { platform, handle, shown, onConflict, compact, verifiedOnly } = props;
   const registry = cartoucheRegistryAddress as Address;
   const all = useQuery({ queryKey: ["handle-claims", platform, handle], queryFn: () => claimsForHandle(platform, handle) });
   const claims = useMemo(() => {
@@ -75,10 +76,10 @@ function HandleGroup(props: {
       ) : (
         <>
           {verified.map(card)}
-          {verified.length > 0 && others.length > 0 && (
+          {verified.length > 0 && others.length > 0 && !verifiedOnly && (
             <h3 className="mt-8 text-base font-bold text-ink">Other addresses that claim {handleLabel(platform, handle)}</h3>
           )}
-          {others.map(card)}
+          {(!verifiedOnly || verified.length === 0) && others.map(card)}
         </>
       )}
     </>
@@ -90,10 +91,13 @@ export function ClaimsView({
   ids,
   onConflicts,
   compact,
+  verifiedOnly,
 }: {
   ids: readonly bigint[];
   onConflicts?: (conflicts: HandleConflict[]) => void;
   compact?: boolean;
+  /** Show only verified owners when there is one (the landing hero); the conflict warning still shows. */
+  verifiedOnly?: boolean;
 }) {
   const claims = useQuery({ queryKey: ["claims", ids.map(String).join(",")], queryFn: () => loadClaims(ids) });
   const found = useMemo(() => new Map<string, HandleConflict | undefined>(), []);
@@ -126,7 +130,7 @@ export function ClaimsView({
   return (
     <>
       {groups.map((g) => (
-        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} compact={compact} />
+        <HandleGroup key={`${g.platform}:${g.handle}`} platform={g.platform} handle={g.handle} shown={g.shown} onConflict={report} compact={compact} verifiedOnly={verifiedOnly} />
       ))}
     </>
   );

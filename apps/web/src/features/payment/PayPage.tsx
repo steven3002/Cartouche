@@ -20,7 +20,8 @@ import { formatQor, paymentMemo } from "../pay-request/requestText.js";
 import { usePaymentStatus } from "./usePaymentStatus.js";
 import { sendPayment } from "./sendPayment.js";
 
-async function loadRequest(id: bigint) {
+/** Reads a pay request's terms from the contract; an unknown id is refused in plain English. */
+export async function loadRequest(id: bigint) {
   if (!payRequestsAddress) throw new Refusal(REFUSALS.notDeployed);
   const request = await readContract(config, {
     chainId: EVM_CHAIN_ID,
